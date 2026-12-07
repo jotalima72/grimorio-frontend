@@ -1,7 +1,7 @@
 <script setup>
 import CharacterMagicSummary from "../components/CharacterMagicSummary.vue";
 import { castingAbilities, magicPreview } from "../lib/character-magic";
-import { ref, computed, onBeforeUnmount } from "vue";
+import { ref, computed, watch, onBeforeUnmount } from "vue";
 import SlotTotalsFields from "../components/SlotTotalsFields.vue";
 import { Users, Plus, Pencil, Trash2, ArrowRight, X } from "@lucide/vue";
 import { request } from "../lib/api";
@@ -19,6 +19,8 @@ const editing = ref(false),
     level: 1,
     spellcastingAbility: "",
     spellcastingScore: "",
+    subclassId: "",
+    subclassVariant: "",
     clearPrepared: false,
   }),
   error = ref(""),
@@ -29,6 +31,18 @@ const slotTotals = ref(Array(9).fill(0)),
   slotsLoading = ref(false);
 let editSequence = 0,
   slotController;
+const subclasses=ref([]),subclassLoading=ref(false),subclassError=ref('');let subController,subSequence=0;
+const selectedSubclass=computed(()=>subclasses.value.find(s=>s.id===Number(form.value.subclassId)));
+const subclassVariants=computed(()=>selectedSubclass.value?.variants.filter(v=>(v.minLevel??3)<=Number(form.value.level))||[]);
+async function loadSubclasses(){
+ subController?.abort();subController=new AbortController();const seq=++subSequence;subclassLoading.value=true;subclassError.value='';subclasses.value=[];
+ try{const r=await request(`/classes/${form.value.classId}/subclasses`,{signal:subController.signal});if(seq===subSequence){subclasses.value=r.data;if(!r.data.some(s=>s.id===Number(form.value.subclassId))){form.value.subclassId='';form.value.subclassVariant='';}}}
+ catch(e){if(seq===subSequence&&e.name!=='AbortError')subclassError.value=e.message;}
+ finally{if(seq===subSequence)subclassLoading.value=false;}
+}
+watch(()=>form.value.classId,()=>{if(editing.value)loadSubclasses();});
+watch(()=>form.value.level,level=>{if(Number(level)<3){form.value.subclassId='';form.value.subclassVariant='';}else if(selectedSubclass.value?.variants.some(v=>v.id===form.value.subclassVariant&&(v.minLevel??3)>Number(level)))form.value.subclassVariant='';});
+watch(()=>form.value.subclassId,()=>{if(!subclassLoading.value&&subclasses.value.length&&!selectedSubclass.value?.variants.some(v=>v.id===form.value.subclassVariant))form.value.subclassVariant='';});
 async function edit(c) {
   if (busy.value) return;
   error.value = "";
@@ -39,9 +53,12 @@ async function edit(c) {
     level: c?.level || 1,
     spellcastingAbility: c?.spellcastingAbility || "",
     spellcastingScore: c?.spellcastingScore ?? "",
+    subclassId: c?.subclassId || "",
+    subclassVariant: c?.subclassVariant || "",
     clearPrepared: false,
   };
   editing.value = true;
+  loadSubclasses();
   deleteId.value = null;
   slotTotals.value = Array(9).fill(0);
   slotsReady.value = !c;
@@ -68,7 +85,7 @@ async function edit(c) {
 }
 const preview = computed(() => magicPreview(form.value));
 async function save() {
-  if (busy.value || !slotsReady.value) return;
+  if (busy.value || !slotsReady.value || subclassLoading.value || subclassError.value) return;
   busy.value = true;
   error.value = "";
   let characterSaved = false;
@@ -82,6 +99,8 @@ async function save() {
           name: form.value.name,
           classId: Number(form.value.classId),
           level: Number(form.value.level),
+          subclassId: form.value.subclassId?Number(form.value.subclassId):null,
+          subclassVariant: form.value.subclassVariant||null,
           spellcastingAbility: form.value.spellcastingAbility || null,
           spellcastingScore: form.value.spellcastingAbility
             ? Number(form.value.spellcastingScore)
@@ -127,6 +146,7 @@ function cancel() {
 onBeforeUnmount(() => {
   editSequence++;
   slotController?.abort();
+  subSequence++;subController?.abort();
 });
 async function remove(id) {
   busy.value = true;
@@ -198,6 +218,7 @@ async function remove(id) {
             required
         /></label>
       </div>
+      <section class="character-magic"><h3>Subclasse</h3><p class="hint">Escolha uma subclasse das fontes cadastradas a partir do nível 3. Os poderes e as magias dela ficam vinculados ao personagem automaticamente.</p><p v-if="subclassLoading" class="hint" role="status">Carregando subclasses…</p><p v-if="subclassError" class="alert">{{subclassError}} <button type="button" class="text-button" @click="loadSubclasses">Tentar novamente</button></p><label>Subclasse<select aria-label="Subclasse" v-model="form.subclassId" :disabled="busy||subclassLoading||Number(form.level)<3"><option value="">Sem subclasse</option><option v-for="sub in subclasses" :key="sub.id" :value="sub.id">{{sub.name}}</option></select></label><p v-if="selectedSubclass" class="hint">Fonte: {{selectedSubclass.source}} · página {{selectedSubclass.sourcePage}}</p><label v-if="subclassVariants.length">Opção da subclasse<select aria-label="Opção da subclasse" v-model="form.subclassVariant" :disabled="busy" required><option value="" disabled>Escolha uma opção</option><option v-for="variant in subclassVariants" :key="variant.id" :value="variant.id">{{variant.name}}</option></select></label><p v-if="Number(form.level)<3" class="hint">A subclasse fica disponível no nível 3.</p><p v-if="!subclassLoading&&!subclasses.length&&!subclassError" class="hint">Esta classe não tem subclasses cadastradas nas fontes disponíveis.</p></section>
       <label v-if="editId" class="checkbox-label"
         ><input
           :disabled="busy"
@@ -261,7 +282,7 @@ async function remove(id) {
       </section>
       <p v-if="error" class="alert" role="alert">{{ error }}</p>
       <div class="form-actions">
-        <button class="button primary" :disabled="busy || !slotsReady">
+        <button class="button primary" :disabled="busy || !slotsReady || subclassLoading || !!subclassError">
           {{ busy ? "Salvando…" : "Salvar personagem" }}</button
         ><button type="button" class="button" @click="cancel" :disabled="busy">
           Cancelar
@@ -291,7 +312,7 @@ async function remove(id) {
           >
         </h2>
         <p>
-          {{ c.class }} · Nível {{ c.level }} <span class="dot">·</span>
+          {{ c.class }}{{c.subclassName?` · ${c.subclassName}`:''}} · Nível {{ c.level }} <span class="dot">·</span>
           {{ c.preparedCount }} magias preparadas
         </p>
       </div>

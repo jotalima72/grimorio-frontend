@@ -1,4 +1,5 @@
 <script setup>
+import SubclassLibrary from '../components/SubclassLibrary.vue';
 import CastSpellDialog from '../components/CastSpellDialog.vue';
 import CharacterMagicSummary from '../components/CharacterMagicSummary.vue';
 import CircleFilter from "../components/CircleFilter.vue";
@@ -91,7 +92,7 @@ async function load() {
   }
 }
 async function remove(spell) {
-  if (actionBusy.value || pendingIds.value.includes(spell.id)) return;
+  if (spell.alwaysPrepared || actionBusy.value || pendingIds.value.includes(spell.id)) return;
   const c = activeCharacter.value;
   if (!c) return;
   pendingIds.value.push(spell.id);
@@ -175,6 +176,7 @@ onBeforeUnmount(() => epoch++);
       <div v-if="castingState.concentration" class="casting-status-row"><div><strong>Concentração: {{castingState.concentration.name}}</strong><p>{{castingState.concentration.duration}}</p></div><button class="button" :disabled="actionBusy||slotState.busy" @click="endConcentration">{{undoBusy?'Salvando…':'Encerrar concentração'}}</button></div>
       <div v-if="castingState.lastUse" class="casting-status-row"><span>Último uso: <strong>{{castingState.lastUse.name}}</strong> · {{castingState.lastUse.level?`${castingState.lastUse.level}º círculo`:'Truque'}}</span><button class="button" :disabled="actionBusy||slotState.busy" @click="undoUse">{{undoBusy?'Salvando…':'Desfazer uso'}}</button></div>
     </section>
+    <SubclassLibrary :character="activeCharacter" @spell="selectedId=$event"/>
     <div class="filters compact">
       <label class="search-field"
         ><span class="sr-only">Buscar nas preparadas</span
@@ -255,7 +257,10 @@ onBeforeUnmount(() => epoch++);
   <SpellPanel
     v-if="selectedId"
     :id="selectedId"
-    :prepared="true"
+    :prepared="spells.some(s=>s.id===selectedId)"
+    :hide-preparation="!spells.some(s=>s.id===selectedId)"
+    :always-prepared="!!spells.find(s=>s.id===selectedId)?.alwaysPrepared"
+    :grant-note="spells.find(s=>s.id===selectedId)?.grantNote"
     :eligible="true"
     :pending="pendingIds.includes(selectedId) || actionBusy"
     show-use
