@@ -31,6 +31,7 @@ const slotTotals = ref(Array(9).fill(0)),
   slotsLoading = ref(false);
 let editSequence = 0,
   slotController;
+const editingFeatBonuses=ref([]);
 const subclasses=ref([]),subclassLoading=ref(false),subclassError=ref('');let subController,subSequence=0;
 const selectedSubclass=computed(()=>subclasses.value.find(s=>s.id===Number(form.value.subclassId)));
 const subclassVariants=computed(()=>selectedSubclass.value?.variants.filter(v=>(v.minLevel??3)<=Number(form.value.level))||[]);
@@ -47,6 +48,7 @@ async function edit(c) {
   if (busy.value) return;
   error.value = "";
   editId.value = c?.id || null;
+  editingFeatBonuses.value=c?.featBonuses||[];
   form.value = {
     name: c?.name || "",
     classId: c?.classId || state.classes[0]?.id || "",
@@ -83,7 +85,7 @@ async function edit(c) {
     }
   }
 }
-const preview = computed(() => magicPreview(form.value));
+const preview = computed(() => magicPreview({...form.value,featBonuses:editingFeatBonuses.value}));
 async function save() {
   if (busy.value || !slotsReady.value || subclassLoading.value || subclassError.value) return;
   busy.value = true;
@@ -256,7 +258,7 @@ async function remove(id) {
           /></label>
         </div>
         <p class="hint">
-          A proficiência acompanha o nível. CD = 8 + proficiência + modificador
+          Informe o valor-base do atributo, sem somar os talentos cadastrados. Os aumentos dos talentos são aplicados automaticamente. A proficiência acompanha o nível. CD = 8 + proficiência + modificador
           do atributo. Ataque mágico = proficiência + modificador.
         </p>
         <CharacterMagicSummary v-if="preview" :character="preview" />
@@ -316,7 +318,7 @@ async function remove(id) {
           {{ c.preparedCount }} magias preparadas
         </p>
       </div>
-      <div class="character-actions">
+      <div class="character-actions"><RouterLink class="button" to="/talentos" @click="chooseCharacter(c.id)">Talentos</RouterLink>
         <RouterLink class="button" to="/" @click="chooseCharacter(c.id)"
           >Abrir grimório<ArrowRight :size="16" /></RouterLink
         ><button

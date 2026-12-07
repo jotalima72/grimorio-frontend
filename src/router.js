@@ -10,6 +10,7 @@ const router = createRouter({
       meta: { public: true },
     },
     { path: "/", component: () => import("./views/PreparedView.vue") },
+    { path: "/talentos", component: () => import("./views/FeatsView.vue") },
     { path: "/preparar", component: () => import("./views/CatalogView.vue") },
     { path: "/classes/:id/magias", component: () => import("./views/ClassSpellsView.vue") },
     {

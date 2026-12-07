@@ -1,4 +1,5 @@
 <script setup>
+import CharacterFeats from '../components/CharacterFeats.vue';
 import SubclassLibrary from '../components/SubclassLibrary.vue';
 import CastSpellDialog from '../components/CastSpellDialog.vue';
 import CharacterMagicSummary from '../components/CharacterMagicSummary.vue';
@@ -33,20 +34,25 @@ const castChoice=ref(null),castingState=ref({concentration:null,lastUse:null}),c
 const actionBusy=computed(()=>castingId.value!==null||undoBusy.value);
 function canUse(spell) {
  return !actionBusy.value&&!castingLoading.value&&!slotState.value.busy&&!pendingIds.value.includes(spell.id)&&
-  (spell.level===0||(!slotState.value.loading&&slotState.value.rows.some(row=>(row.level===spell.level||(spell.canUpcast&&row.level>spell.level))&&row.remaining>0)));
+  (spell.level===0||(spells.value.find(s=>s.id===spell.id)?.featGrants||spell.featGrants||[]).some(g=>g.freeRemaining>0)||(!slotState.value.loading&&slotState.value.rows.some(row=>(row.level===spell.level||(spell.canUpcast&&row.level>spell.level))&&row.remaining>0)));
 }
-function useSpell(spell){if(canUse(spell)){castError.value='';castChoice.value=spell;}}
+function useSpell(spell){if(canUse(spell)){castError.value='';castChoice.value={...spell,...spells.value.find(s=>s.id===spell.id)};}}
 async function refreshCasting(id=state.activeId){
  const response=await request(`/characters/${id}/casting`);
  if(state.activeId===id)castingState.value=response.data;
+}
+function applyFeatGrants(grants){
+ if(!grants)return;
+ const pools=[...new Map(grants.filter(g=>g.sharedFree).map(g=>[g.characterFeatId,g])).values()];
+ for(const sp of spells.value){if(sp.featGrants){const own=grants.filter(g=>g.spellId===sp.id);const extra=/ritual/i.test(sp.castingTime||'')?pools.filter(g=>!own.some(r=>r.characterFeatId===g.characterFeatId)).map(g=>({...g,spellId:sp.id})):[];sp.featGrants=[...own,...extra];}}
 }
 async function castSpell(body){
  const spell=castChoice.value;if(!spell||!canUse(spell))return;
  const id=state.activeId;castingId.value=spell.id;castError.value='';
  try{
   const response=await request(`/characters/${id}/prepared-spells/${spell.id}/use`,{method:'POST',body});
-  if(state.activeId===id){tracker.value?.applyUsage(response.data.slot);castingState.value=response.data;castChoice.value=null;
-   notify(response.data.level===0?`${spell.name} usada. Truques não gastam espaços.`:`${spell.name} usada com espaço do ${response.data.level}º círculo.`);}
+  if(state.activeId===id){tracker.value?.applyUsage(response.data.slot);applyFeatGrants(response.data.featGrants);castingState.value=response.data;castChoice.value=null;
+   notify(response.data.spellRecall?.retained?`${spell.name} usada. Dádiva da Recordação de Magia: 1d4 = ${response.data.spellRecall.roll}; espaço preservado.`:response.data.freeUse?`${spell.name} usada com o uso gratuito do talento.`:response.data.level===0?`${spell.name} usada. Truques não gastam espaços.`:`${spell.name} usada com espaço do ${response.data.level}º círculo.`);}
  }catch(e){if(state.activeId===id){castError.value=e.message;try{await refreshCasting(id);}catch{} }}
  finally{castingId.value=null;}
 }
@@ -54,7 +60,7 @@ async function undoUse(){
  if(actionBusy.value||slotState.value.busy||!castingState.value.lastUse)return;
  const id=state.activeId,useId=castingState.value.lastUse.id;undoBusy.value=true;castError.value='';
  try{const response=await request(`/characters/${id}/casting/undo`,{method:'POST',body:{useId}});
-  if(state.activeId===id){tracker.value?.applyUsage(response.data.slot);castingState.value=response.data;notify('Uso desfeito. Espaço e concentração restaurados.');}
+  if(state.activeId===id){tracker.value?.applyUsage(response.data.slot);applyFeatGrants(response.data.featGrants);castingState.value=response.data;notify('Uso desfeito. Espaço e concentração restaurados.');}
  }catch(e){if(state.activeId===id){castError.value=e.message;try{await refreshCasting(id);}catch{}}}finally{undoBusy.value=false;}
 }
 async function endConcentration(){
@@ -173,9 +179,10 @@ onBeforeUnmount(() => epoch++);
       @state="slotState = $event"
     />
     <section v-if="castingState.concentration||castingState.lastUse" class="casting-status" aria-label="Conjuração atual" aria-live="polite">
-      <div v-if="castingState.concentration" class="casting-status-row"><div><strong>Concentração: {{castingState.concentration.name}}</strong><p>{{castingState.concentration.duration}}</p></div><button class="button" :disabled="actionBusy||slotState.busy" @click="endConcentration">{{undoBusy?'Salvando…':'Encerrar concentração'}}</button></div>
-      <div v-if="castingState.lastUse" class="casting-status-row"><span>Último uso: <strong>{{castingState.lastUse.name}}</strong> · {{castingState.lastUse.level?`${castingState.lastUse.level}º círculo`:'Truque'}}</span><button class="button" :disabled="actionBusy||slotState.busy" @click="undoUse">{{undoBusy?'Salvando…':'Desfazer uso'}}</button></div>
+      <div v-if="castingState.concentration" class="casting-status-row"><div><strong>Concentração: {{castingState.concentration.name}}</strong><p>{{castingState.concentration.duration}}</p><p v-if="activeCharacter.concentrationAdvantage" class="hint">Conjurador Bélico: Vantagem nas salvaguardas para manter Concentração.</p></div><button class="button" :disabled="actionBusy||slotState.busy" @click="endConcentration">{{undoBusy?'Salvando…':'Encerrar concentração'}}</button></div>
+      <div v-if="castingState.lastUse" class="casting-status-row"><span>Último uso: <strong>{{castingState.lastUse.name}}</strong> · {{castingState.lastUse.spellRecall?.retained?'Espaço preservado (Dádiva)':castingState.lastUse.freeUse?'Uso gratuito de talento':castingState.lastUse.level?`${castingState.lastUse.level}º círculo`:'Truque'}}</span><button class="button" :disabled="actionBusy||slotState.busy" @click="undoUse">{{undoBusy?'Salvando…':'Desfazer uso'}}</button></div>
     </section>
+    <CharacterFeats v-if="activeCharacter.hasFeats" :character="activeCharacter"/>
     <SubclassLibrary :character="activeCharacter" @spell="selectedId=$event"/>
     <div class="filters compact">
       <label class="search-field"

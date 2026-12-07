@@ -1,5 +1,5 @@
 <script setup>
-import { watch, onBeforeUnmount } from "vue";
+import { watch, onBeforeUnmount, ref, nextTick } from "vue";
 import {
   BookOpen,
   LogOut,
@@ -20,6 +20,16 @@ watch(
 );
 onBeforeUnmount(() => clearTimeout(noticeTimer));
 const router = useRouter();
+const navigation = ref(null);
+watch([() => router.currentRoute.value.path, () => state.ready, () => state.user], async () => {
+  await nextTick();
+  const nav = navigation.value;
+  const current = nav?.querySelector('[aria-current="page"]');
+  if (!current || nav.scrollWidth <= nav.clientWidth) return;
+  const bounds = nav.getBoundingClientRect(), active = current.getBoundingClientRect();
+  if (active.left < bounds.left) nav.scrollLeft += active.left - bounds.left;
+  else if (active.right > bounds.right) nav.scrollLeft += active.right - bounds.right;
+}, { immediate: true });
 async function leave() {
   try{await logout();router.replace("/entrar");}catch(e){state.error="Não foi possível encerrar a sessão no servidor. Tente sair novamente. "+e.message;}
 }
@@ -69,14 +79,14 @@ async function leave() {
         <div v-if="activeCharacter" class="character-meta">
           {{ activeCharacter.class }} · Nível {{ activeCharacter.level }}
         </div>
-        <nav aria-label="Navegação principal">
+        <nav ref="navigation" aria-label="Navegação principal">
           <RouterLink to="/" exact-active-class="current"
             ><ScrollText :size="18" />Magias preparadas</RouterLink
           ><RouterLink to="/preparar" active-class="current"
             ><Library :size="18" />Preparar magias</RouterLink
           ><RouterLink to="/personagens" active-class="current"
             ><Users :size="18" />Personagens</RouterLink
-          ><RouterLink to="/compendios" active-class="current"
+          ><RouterLink to="/talentos" active-class="current"><BookOpen :size="18" />Talentos</RouterLink><RouterLink to="/compendios" active-class="current"
             ><BookOpen :size="18" />Classes e compêndios</RouterLink
           >
         </nav>

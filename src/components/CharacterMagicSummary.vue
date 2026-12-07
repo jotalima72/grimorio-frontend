@@ -32,7 +32,8 @@ const configured = computed(() => !!props.character?.spellcastingAbility && Numb
       <dd>{{ signed(character.spellAttackBonus) }}</dd>
     </div>
   </dl>
-  <div v-else-if="character" class="magic-reminder">
+  <p v-if="configured&&character.featAbilityBonus" class="hint">Atributo efetivo {{character.effectiveSpellcastingScore}}: base {{character.spellcastingScore}} + {{character.featAbilityBonus}} de talentos.</p>
+  <div v-if="!configured&&character" class="magic-reminder">
     <p>Configure o atributo de conjuração e seu valor para visualizar o modificador, a CD das magias e o bônus de ataque mágico.</p>
     <RouterLink class="text-button" to="/personagens">Configurar em Personagens</RouterLink>
   </div>

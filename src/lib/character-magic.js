@@ -21,10 +21,13 @@ export function magicPreview(form) {
     level > 20
   )
     return null;
+  let effectiveSpellcastingScore=score;
+  for(const b of form.featBonuses||[]){if(b.ability===form.spellcastingAbility&&level>=b.requiredLevel&&effectiveSpellcastingScore<b.max)effectiveSpellcastingScore=Math.min(b.max,effectiveSpellcastingScore+b.amount);}
   const proficiencyBonus = 2 + Math.floor((level - 1) / 4),
-    spellcastingModifier = Math.floor((score - 10) / 2);
+    spellcastingModifier = Math.floor((effectiveSpellcastingScore - 10) / 2);
   return {
     ...form,
+    effectiveSpellcastingScore,featAbilityBonus:effectiveSpellcastingScore-score,
     proficiencyBonus,
     spellcastingModifier,
     spellSaveDc: 8 + proficiencyBonus + spellcastingModifier,
