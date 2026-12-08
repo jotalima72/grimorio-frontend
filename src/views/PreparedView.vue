@@ -174,8 +174,9 @@ onBeforeUnmount(() => epoch++);
       >
     </div>
     <CharacterMagicSummary :character="activeCharacter"/>
-    <div v-if="pageLoading" class="prepared-loading" role="status" aria-label="Carregando grimório" aria-busy="true"><p class="hint">Carregando espaços, poderes e magias do personagem…</p><div class="skeleton-stack" aria-hidden="true"><div v-for="n in 4" :key="n" class="skeleton row"/></div></div>
-    <div v-show="!pageLoading" class="prepared-content">
+    <div class="prepared-area" :aria-busy="pageLoading">
+    <div v-if="pageLoading" class="prepared-loading" role="status" aria-label="Carregando grimório" aria-busy="true"><p class="hint">Carregando espaços, poderes e magias do personagem…</p><div class="slots-skeleton" aria-hidden="true"><div class="skeleton slots-skeleton-title"/><div class="slots-skeleton-grid"><div v-for="n in 6" :key="n" class="slots-skeleton-card"><div class="skeleton slots-skeleton-label"/><div class="skeleton slots-skeleton-count"/><div class="slots-skeleton-controls"><div class="skeleton slots-skeleton-step"/><div class="skeleton slots-skeleton-marks"/><div class="skeleton slots-skeleton-step"/></div></div></div></div><div class="skeleton-stack" aria-hidden="true"><div class="skeleton"/><div class="skeleton row"/></div></div>
+    <div class="prepared-content" :class="{'is-loading':pageLoading}" :inert="pageLoading" :aria-hidden="pageLoading">
     <SpellSlots
       ref="tracker"
       :key="activeCharacter.id"
@@ -264,7 +265,7 @@ onBeforeUnmount(() => epoch++);
     </section>
     <p v-if="spells.length" class="list-footnote">
       Selecione o nome de uma magia para consultar a descrição completa.
-    </p></div></template
+    </p></div></div></template
   >
   <SpellPanel
     v-if="selectedId"
@@ -288,7 +289,20 @@ onBeforeUnmount(() => epoch++);
   <CastSpellDialog v-if="castChoice" :spell="castChoice" :slots="slotState.rows" :concentration="castingState.concentration" :busy="actionBusy" :error="castError" @close="castChoice=null" @cast="castSpell"/>
 </template>
 <style scoped>
-.prepared-loading{min-height:100svh;padding-top:18px}
+.prepared-area{position:relative;min-height:320px}
+.prepared-content.is-loading{visibility:hidden;pointer-events:none}
+.prepared-loading{position:absolute;inset:0 0 auto;padding-top:18px}
+.slots-skeleton{margin-top:16px;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.slots-skeleton-title{width:145px;height:24px;margin-bottom:12px}
+.slots-skeleton-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slots-skeleton-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:1px solid var(--border);border-radius:6px;background:var(--white);min-width:0}
+.slots-skeleton-label{width:76px;height:19px}
+.slots-skeleton-count{width:68px;height:17px}
+.slots-skeleton-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:164px;margin-top:3px}
+.slots-skeleton-step{width:28px;height:32px;flex-shrink:0}
+.slots-skeleton-marks{width:44px;height:12px}
+@media(max-width:760px){.slots-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.prepared-loading .skeleton{animation:none}}
 .summary-count{min-width:3ch;font-variant-numeric:tabular-nums}
 
 .casting-status{border:1px solid var(--line,#cbd5d1);border-radius:12px;background:white;padding:4px 18px;margin:0 0 24px}.casting-status-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;line-height:1.5}.casting-status-row+.casting-status-row{border-top:1px solid var(--line,#cbd5d1)}.casting-status-row p{font-size:.9rem;margin:4px 0 0}.casting-status-row .button{flex-shrink:0}@media(max-width:600px){.casting-status-row{align-items:flex-start;flex-direction:column;gap:10px}.casting-status-row .button{align-self:flex-end}}

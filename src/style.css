@@ -13,3 +13,6 @@ body:has(dialog[open]){overflow:hidden}
 
 /* Preserve viewport width when asynchronous content or dialogs change scrolling. */
 html{scrollbar-gutter:stable}
+
+/* The sidebar height follows the viewport, independently of async page content. */
+@media(min-width:761px){.navigation{align-self:start;min-height:calc(100svh - 73px)}}
