@@ -25,6 +25,8 @@ const spells = ref([]),
   level = ref(""),
   selectedId = ref(null),
   pendingIds = ref([]);
+const featuresReady=ref(false), featsReady=ref(false);
+const pageLoading=computed(()=>loading.value||slotState.value.loading||!featuresReady.value||(activeCharacter.value?.hasFeats&&!featsReady.value));
 let epoch = 0;
 const tracker = ref(null),
   slotState = ref({ rows: [], loading: true, busy: false }),
@@ -122,6 +124,7 @@ watch(
   () => state.activeId,
   () => {
     slotState.value = { rows: [], loading: true, busy: false };
+    featuresReady.value=false;featsReady.value=false;
     load();
   },
   { immediate: true },
@@ -162,7 +165,7 @@ onBeforeUnmount(() => epoch++);
   <template v-else
     ><div class="repertoire-summary">
       <div>
-        <span class="summary-count">{{ spells.length }}</span
+        <span class="summary-count">{{ loading ? activeCharacter.preparedCount : spells.length }}</span
         ><span>magias preparadas</span>
       </div>
       <span
@@ -171,6 +174,8 @@ onBeforeUnmount(() => epoch++);
       >
     </div>
     <CharacterMagicSummary :character="activeCharacter"/>
+    <div v-if="pageLoading" class="prepared-loading" role="status" aria-label="Carregando grimório" aria-busy="true"><p class="hint">Carregando espaços, poderes e magias do personagem…</p><div class="skeleton-stack" aria-hidden="true"><div v-for="n in 4" :key="n" class="skeleton row"/></div></div>
+    <div v-show="!pageLoading" class="prepared-content">
     <SpellSlots
       ref="tracker"
       :key="activeCharacter.id"
@@ -182,8 +187,8 @@ onBeforeUnmount(() => epoch++);
       <div v-if="castingState.concentration" class="casting-status-row"><div><strong>Concentração: {{castingState.concentration.name}}</strong><p>{{castingState.concentration.duration}}</p><p v-if="activeCharacter.concentrationAdvantage" class="hint">Conjurador Bélico: Vantagem nas salvaguardas para manter Concentração.</p></div><button class="button" :disabled="actionBusy||slotState.busy" @click="endConcentration">{{undoBusy?'Salvando…':'Encerrar concentração'}}</button></div>
       <div v-if="castingState.lastUse" class="casting-status-row"><span>Último uso: <strong>{{castingState.lastUse.name}}</strong> · {{castingState.lastUse.spellRecall?.retained?'Espaço preservado (Dádiva)':castingState.lastUse.freeUse?'Uso gratuito de talento':castingState.lastUse.level?`${castingState.lastUse.level}º círculo`:'Truque'}}</span><button class="button" :disabled="actionBusy||slotState.busy" @click="undoUse">{{undoBusy?'Salvando…':'Desfazer uso'}}</button></div>
     </section>
-    <CharacterFeats v-if="activeCharacter.hasFeats" :character="activeCharacter"/>
-    <SubclassLibrary :character="activeCharacter" @spell="selectedId=$event"/>
+    <CharacterFeats v-if="activeCharacter.hasFeats" :key="activeCharacter.id" :character="activeCharacter" @ready="featsReady=true"/>
+    <SubclassLibrary :key="activeCharacter.id" :character="activeCharacter" @ready="featuresReady=true" @spell="selectedId=$event"/>
     <div class="filters compact">
       <label class="search-field"
         ><span class="sr-only">Buscar nas preparadas</span
@@ -259,7 +264,7 @@ onBeforeUnmount(() => epoch++);
     </section>
     <p v-if="spells.length" class="list-footnote">
       Selecione o nome de uma magia para consultar a descrição completa.
-    </p></template
+    </p></div></template
   >
   <SpellPanel
     v-if="selectedId"
@@ -283,5 +288,8 @@ onBeforeUnmount(() => epoch++);
   <CastSpellDialog v-if="castChoice" :spell="castChoice" :slots="slotState.rows" :concentration="castingState.concentration" :busy="actionBusy" :error="castError" @close="castChoice=null" @cast="castSpell"/>
 </template>
 <style scoped>
+.prepared-loading{min-height:100svh;padding-top:18px}
+.summary-count{min-width:3ch;font-variant-numeric:tabular-nums}
+
 .casting-status{border:1px solid var(--line,#cbd5d1);border-radius:12px;background:white;padding:4px 18px;margin:0 0 24px}.casting-status-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;line-height:1.5}.casting-status-row+.casting-status-row{border-top:1px solid var(--line,#cbd5d1)}.casting-status-row p{font-size:.9rem;margin:4px 0 0}.casting-status-row .button{flex-shrink:0}@media(max-width:600px){.casting-status-row{align-items:flex-start;flex-direction:column;gap:10px}.casting-status-row .button{align-self:flex-end}}
 </style>

@@ -10,3 +10,6 @@
 /* Native dialogs lock the document; their own content remains scrollable. */
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:760px){.spell-dialog{inset:0;width:auto;max-width:none}}
+
+/* Preserve viewport width when asynchronous content or dialogs change scrolling. */
+html{scrollbar-gutter:stable}

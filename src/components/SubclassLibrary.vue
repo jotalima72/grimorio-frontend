@@ -2,7 +2,7 @@
 import {ref,watch,onBeforeUnmount,computed} from 'vue';
 import {request} from '../lib/api';
 import {ChevronRight} from '@lucide/vue';
-const props=defineProps({classId:Number,character:Object});const emit=defineEmits(['spell']);
+const props=defineProps({classId:Number,character:Object});const emit=defineEmits(['spell','ready']);
 const baseFeatures=ref([]);
 const baseVisible=computed(()=>baseFeatures.value.filter(f=>showFuture.value||!props.character||f.unlocked));
 const hasFuture=computed(()=>[...baseFeatures.value,...(data.value?.features||[])].some(f=>!f.unlocked));
@@ -13,7 +13,7 @@ async function load(){
  try{
   if(props.character){const r=await request(`/characters/${props.character.id}/subclass`,{signal:controller.signal});if(current===epoch){data.value=r.data;baseFeatures.value=r.data.classFeatures||[];}}
   else{const [r,base]=await Promise.all([request(`/classes/${props.classId}/subclasses`,{signal:controller.signal}),request(`/classes/${props.classId}/features`,{signal:controller.signal})]);if(current===epoch){options.value=r.data;baseFeatures.value=base.data;selected.value='';}}
- }catch(e){if(current===epoch&&e.name!=='AbortError')error.value=e.message;}finally{if(current===epoch)loading.value=false;}
+ }catch(e){if(current===epoch&&e.name!=='AbortError')error.value=e.message;}finally{if(current===epoch){loading.value=false;emit('ready');}}
 }
 async function consult(){
  controller?.abort();controller=new AbortController();const current=++epoch;data.value=null;if(!selected.value)return;loading.value=true;error.value='';
