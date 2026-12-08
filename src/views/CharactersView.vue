@@ -359,3 +359,14 @@ async function remove(id) {
   padding-top: 20px;
 }
 </style>
+
+<style scoped>
+@media (max-width: 760px) {
+  .character-description { min-width: 0; overflow-wrap: anywhere; }
+  .character-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .character-actions > .button { margin-right: 0; max-width: 100%; white-space: normal; }
+  .character-actions > .icon-button { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+  .delete-confirm { min-width: 0; overflow-wrap: anywhere; }
+  .delete-confirm > .button { max-width: 100%; white-space: normal; }
+}
+</style>
