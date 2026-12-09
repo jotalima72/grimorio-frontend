@@ -90,3 +90,6 @@ Em desenvolvimento, mantenha VITE_API_BASE=/api e API_PROXY_TARGET apontando ao 
 Um marcador sem credenciais fica no localStorage para indicar que uma sessão pode ser restaurada. O token não fica salvo no JavaScript. Sessões antigas da aba são migradas para o cookie na primeira validação da sessão. Quem já fechou a aba antes desta atualização precisará entrar novamente uma vez.
 
 Publique primeiro o backend e depois o frontend. Não é necessária uma migração no banco. Depois valide: entrar, fechar e reabrir o navegador, acessar o grimório e sair.
+### Tema claro e escuro
+
+O botão de sol/lua no cabeçalho alterna o tema, inclusive antes de entrar na conta. A primeira visita acompanha o tema do sistema; após uma escolha, `grimorio.theme` no navegador tem prioridade. A preferência sincroniza entre abas. `public/theme.js` aplica o tema antes de carregar o app para evitar um clarão do tema oposto. Os componentes usam as mesmas variáveis de superfície, texto, ação, seleção e erro nos dois temas.

@@ -7,9 +7,12 @@ import {
   Library,
   ScrollText,
   Plus,
+  Sun,
+  Moon,
 } from "@lucide/vue";
 import { useRouter } from "vue-router";
 import { state, activeCharacter, chooseCharacter, logout, restore, useAnotherAccount } from "./lib/store";
+import { theme, toggleTheme } from './lib/theme';
 let noticeTimer;
 watch(
   () => state.notice,
@@ -40,6 +43,8 @@ async function leave() {
     <RouterLink to="/" class="brand"
       ><BookOpen :size="23" /><span>Grimório</span></RouterLink
     ><span class="brand-caption">Seu livro de magias, à mão.</span>
+    <div class="header-actions">
+      <button class="icon-button theme-toggle" :aria-label="theme==='dark'?'Ativar tema claro':'Ativar tema escuro'" :title="theme==='dark'?'Ativar tema claro':'Ativar tema escuro'" :aria-pressed="theme==='dark'" @click="toggleTheme"><Sun v-if="theme==='dark'" :size="19"/><Moon v-else :size="19"/></button>
     <div v-if="state.ready&&state.user" class="account">
       <span>{{ state.user.name }}</span
       ><button
@@ -50,6 +55,7 @@ async function leave() {
       >
         <LogOut :size="18" />
       </button>
+    </div>
     </div>
   </header>
   <main v-if="!state.ready" id="main" class="empty-state" tabindex="-1" aria-busy="true">

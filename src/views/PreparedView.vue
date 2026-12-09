@@ -305,5 +305,5 @@ onBeforeUnmount(() => epoch++);
 @media(prefers-reduced-motion:reduce){.prepared-loading .skeleton{animation:none}}
 .summary-count{min-width:3ch;font-variant-numeric:tabular-nums}
 
-.casting-status{border:1px solid var(--line,#cbd5d1);border-radius:12px;background:white;padding:4px 18px;margin:0 0 24px}.casting-status-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;line-height:1.5}.casting-status-row+.casting-status-row{border-top:1px solid var(--line,#cbd5d1)}.casting-status-row p{font-size:.9rem;margin:4px 0 0}.casting-status-row .button{flex-shrink:0}@media(max-width:600px){.casting-status-row{align-items:flex-start;flex-direction:column;gap:10px}.casting-status-row .button{align-self:flex-end}}
+.casting-status{border:1px solid var(--border);border-radius:12px;background:var(--white);padding:4px 18px;margin:0 0 24px}.casting-status-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;line-height:1.5}.casting-status-row+.casting-status-row{border-top:1px solid var(--border)}.casting-status-row p{font-size:.9rem;margin:4px 0 0}.casting-status-row .button{flex-shrink:0}@media(max-width:600px){.casting-status-row{align-items:flex-start;flex-direction:column;gap:10px}.casting-status-row .button{align-self:flex-end}}
 </style>

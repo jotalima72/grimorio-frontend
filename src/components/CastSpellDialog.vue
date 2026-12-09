@@ -24,7 +24,7 @@ onMounted(()=>dialog.value.showModal());
 <div class="cast-actions"><button type="button" class="button" :disabled="busy" @click="dialog.close()">Cancelar</button><button class="button primary" :disabled="busy||(source==='slot'&&spell.level>0&&!choices.length)||(needsConcentration&&concentration&&!replace)"><LoaderCircle v-if="busy" :size="16" class="cast-spinner"/>{{busy?'Conjurando…':'Conjurar magia'}}</button></div>
 </form></dialog></template>
 <style scoped>
-.cast-dialog{margin:auto;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--line,#cbd5d1);border-radius:12px;padding:24px;background:white;color:var(--ink,#183e32)}
+.cast-dialog{margin:auto;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--border);border-radius:12px;padding:24px;background:var(--white);color:var(--ink)}
 .cast-dialog::backdrop{background:rgb(15 35 29 / .42)}
 .cast-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}.cast-header h2{font-size:1.35rem;line-height:1.35;margin:0;overflow-wrap:anywhere}.cast-dialog form{display:grid;gap:16px}.cast-dialog label{display:grid;gap:8px}.cast-dialog .replace-concentration{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-size:.94rem;line-height:1.5}.replace-concentration input{width:20px;height:20px;flex-shrink:0;margin-top:2px}.cast-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:6px}.cast-spinner{animation:cast-spin .8s linear infinite}@keyframes cast-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.cast-spinner{animation:none}}
 </style>
