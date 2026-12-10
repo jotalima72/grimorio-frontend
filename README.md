@@ -96,7 +96,7 @@ O botão de sol/lua no cabeçalho alterna o tema, inclusive antes de entrar na c
 
 ### Ficha do personagem
 
-A rota `/ficha` compartilha os personagens da conta com o Grimório e utiliza uma paleta azul, com suporte aos temas claro e escuro. A navegação e os cartões de personagens oferecem acesso à ficha. A página reúne atributos, salvaguardas, 18 perícias, iniciativa, Percepção passiva, espécie/linhagem, anotações e consulta dos poderes de classe/subclasse. As alterações exigem Salvar ficha; sair pela navegação com alterações não salvas pede confirmação. A troca pelo seletor de personagem descarta o rascunho com aviso. A preferência global de tema permanece a mesma ao alternar entre a ficha azul e o Grimório verde.
+A rota `/ficha` compartilha os personagens da conta com o Grimório e utiliza a mesma paleta verde do Grimório, com suporte aos temas claro e escuro. A navegação e os cartões de personagens oferecem acesso à ficha. A página reúne atributos, salvaguardas, 18 perícias, iniciativa, Percepção passiva, espécie/linhagem, anotações e consulta dos poderes de classe/subclasse. As alterações exigem Salvar ficha; sair pela navegação com alterações não salvas pede confirmação. A troca pelo seletor de personagem descarta o rascunho com aviso. A preferência global de tema permanece a mesma ao alternar entre a ficha e o Grimório.
 
 Requer a API com migração PostgreSQL 10 / SQLite 11; publique o backend antes da interface. Espécies e poderes têm texto de regras para consulta; os recursos de combate e as magias raciais continuam sendo aplicados pelo jogador. Esta etapa não adiciona inventário, ataques ou CA.
 

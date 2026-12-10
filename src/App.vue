@@ -24,7 +24,6 @@ watch(
 onBeforeUnmount(() => clearTimeout(noticeTimer));
 const router = useRouter();
 const navigation = ref(null);
-watch(()=>router.currentRoute.value.path,path=>{document.documentElement.dataset.workspace=path.startsWith('/ficha')?'sheet':'spells';},{immediate:true});
 watch([() => router.currentRoute.value.path, () => state.ready, () => state.user], async () => {
   await nextTick();
   const nav = navigation.value;

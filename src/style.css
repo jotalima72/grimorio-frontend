@@ -24,6 +24,3 @@ html{scrollbar-gutter:stable}
 ::selection{background:var(--green);color:var(--on-accent)}
 input,textarea{caret-color:var(--green)}
 @media(max-width:480px){.header-actions{gap:2px}.header-actions .account>span{display:none}.app-header{gap:8px}}
-
-:root[data-workspace="sheet"]{--green:#245d90;--green-hover:#174973;--subtle:#edf3f9;--nav-bg:#edf3f9;--nav-hover:#e0ebf5;--nav-active:#d2e4f3;--focus:#3679b3;--row-selected:#e8f0f8;--prepared-bg:#dfecf6;--prepared-border:#a4c5df}
-:root[data-workspace="sheet"][data-theme="dark"]{--page:#101a26;--white:#172636;--ink:#e4edf6;--muted:#a8bbd0;--green:#a1cdf1;--green-hover:#c1dff7;--subtle:#22384d;--nav-bg:#142231;--nav-hover:#22384d;--nav-active:#2a4660;--border:#3b536b;--focus:#b9dcf7;--on-accent:#13283b;--row-selected:#203a50;--prepared-bg:#294b63;--prepared-border:#5d819b}
