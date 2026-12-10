@@ -5,10 +5,9 @@ import {Pencil,Users} from '@lucide/vue';
 import {request} from '../lib/api';
 import {state,activeCharacter} from '../lib/store';
 import {signed} from '../lib/character-magic';
-import {toSquares,distanceNumber} from '../lib/distance';
 import CharacterCombat from '../components/CharacterCombat.vue';
 import SpellPanel from '../components/SpellPanel.vue';
-const sheet=ref(null),loading=ref(false),error=ref(''),selectedSpell=ref(null),meters=ref(9);
+const sheet=ref(null),loading=ref(false),error=ref(''),selectedSpell=ref(null);
 let controller,epoch=0;
 const format=n=>n===null||n===undefined?'—':signed(n);
 async function load(){controller?.abort();controller=new AbortController();const current=++epoch;sheet.value=null;error.value='';selectedSpell.value=null;loading.value=!!state.activeId;if(!state.activeId)return;try{const r=await request(`/characters/${state.activeId}/sheet`,{signal:controller.signal});if(current===epoch)sheet.value=r.data;}catch(e){if(current===epoch&&e.name!=='AbortError')error.value=e.message;}finally{if(current===epoch)loading.value=false;}}
@@ -24,7 +23,7 @@ watch(()=>state.activeId,load,{immediate:true});onBeforeUnmount(()=>{epoch++;con
 
   <section class="presentation-attributes" aria-labelledby="attributes-title"><div class="section-heading"><h2 id="attributes-title">Atributos e perícias</h2><span class="hint">Bônus prontos para a mesa</span></div><div class="attribute-columns"><article v-for="a in sheet.abilities" :key="a.id" class="attribute-block"><header><div><h3>{{a.name}}</h3><span class="ability-value">{{a.effective===null?'Não configurado':`Valor ${a.effective}`}}</span></div><strong class="attribute-modifier">{{format(a.modifier)}}</strong></header><div class="attribute-save"><span>Salvaguarda<span v-if="a.proficient" class="sr-only"> proficiente</span></span><strong>{{format(a.modifier===null?null:a.modifier+(a.proficient?sheet.character.proficiencyBonus:0))}}</strong></div><ul class="attribute-skills" :aria-label="`Perícias de ${a.name}`"><li v-for="skill in sheet.skills.filter(s=>s.ability===a.id)" :key="skill.id"><span>{{skill.name}}</span><strong>{{format(skill.bonus)}}</strong></li></ul><p v-if="!sheet.skills.some(s=>s.ability===a.id)" class="hint no-skills">Nenhuma perícia associada.</p></article></div></section>
   <CharacterFeatures :character="activeCharacter" @spell="selectedSpell=$event"/>
-  <section class="sheet-references"><details v-if="sheet.notes"><summary>Anotações do personagem</summary><p class="reference-text">{{sheet.notes}}</p></details><div class="distance-converter"><label for="distance-meters">Converter distância</label><div><input id="distance-meters" aria-label="Distância em metros" type="number" min="0" step="any" v-model.number="meters"/><span>m</span><span aria-hidden="true">=</span><output for="distance-meters">{{meters===''||meters<0?'—':distanceNumber(toSquares(meters))}} q</output></div><p class="hint">1 quadrado = 1,5 metro.</p></div></section>
+  <section v-if="sheet.notes" class="sheet-references"><details><summary>Anotações do personagem</summary><p class="reference-text">{{sheet.notes}}</p></details></section>
  </template>
 
  <SpellPanel v-if="selectedSpell" :id="selectedSpell" hide-preparation @close="selectedSpell=null"/>
@@ -54,10 +53,6 @@ watch(()=>state.activeId,load,{immediate:true});onBeforeUnmount(()=>{epoch++;con
 .sheet-references details{padding:16px 0;border-top:1px solid var(--border)}
 .sheet-references summary{color:var(--green);font-weight:600;cursor:pointer}
 .reference-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:.94rem;max-width:75ch;margin:18px 0}
-.distance-converter{display:grid;gap:10px;max-width:320px;margin-top:10px}
-.distance-converter>div{display:flex;align-items:center;gap:12px;font-size:.9rem}
-.distance-converter input{width:110px}
-.distance-converter output{white-space:nowrap;font-weight:650;color:var(--green)}
 @media(min-width:1600px){.attribute-columns{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
 }
 @media(max-width:1000px){.attribute-columns{grid-template-columns:repeat(2,minmax(0,1fr))}

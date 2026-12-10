@@ -72,7 +72,7 @@ async function leave() {
       <aside class="navigation">
         <label class="select-label" for="active-character"
           >Personagem em jogo</label
-        ><select
+        ><select autocomplete="off"
           id="active-character"
           :value="state.activeId || ''"
           @change="chooseCharacter($event.target.value)"

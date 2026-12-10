@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
           nível e regras da mesa. Não é a quantidade de magias preparadas. Use 0
           nos círculos sem espaços.
         </p>
-        <form @submit.prevent="save">
+        <form autocomplete="off" @submit.prevent="save">
           <SlotTotalsFields v-model="draft" :disabled="isBusy" /><button
             class="button"
             :disabled="isBusy"

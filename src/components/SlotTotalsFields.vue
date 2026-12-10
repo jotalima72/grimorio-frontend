@@ -10,7 +10,7 @@ function update(index, value, totals) {
 <template>
   <div class="slot-inputs">
     <label v-for="(total, index) in modelValue" :key="index"
-      >{{ index + 1 }}º círculo<input
+      >{{ index + 1 }}º círculo<input autocomplete="off"
         :value="total"
         type="number"
         min="0"

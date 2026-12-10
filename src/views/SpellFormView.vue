@@ -107,23 +107,23 @@ async function save() {
   <div v-if="loading" class="skeleton-stack">
     <div v-for="n in 5" :key="n" class="skeleton row"></div>
   </div>
-  <form v-else class="editor-form" @submit.prevent="save">
+  <form autocomplete="off" v-else class="editor-form" @submit.prevent="save">
     <section class="form-section">
       <h2>Identidade da magia</h2>
       <div class="form-grid">
         <label class="span-two"
-          >Nome<input
+          >Nome<input autocomplete="off"
             v-model="form.name"
             required
             maxlength="200"
             placeholder="Nome da magia" /></label
         ><label
-          >Círculo<select aria-label="Círculo" v-model="form.level">
+          >Círculo<select autocomplete="off" aria-label="Círculo" v-model="form.level">
             <option :value="0">Truque (0)</option>
             <option v-for="n in 9" :key="n" :value="n">{{ n }}º círculo</option>
           </select></label
         ><label
-          >Escola<select aria-label="Escola" v-model="form.schoolId" required>
+          >Escola<select autocomplete="off" aria-label="Escola" v-model="form.schoolId" required>
             <option value="" disabled>Selecione a escola</option>
             <option v-for="s in state.schools" :key="s.id" :value="s.id">
               {{ s.name }}
@@ -136,25 +136,25 @@ async function save() {
       <h2>Conjuração</h2>
       <div class="form-grid">
         <label
-          >Tempo de conjuração<input
+          >Tempo de conjuração<input autocomplete="off"
             v-model="form.castingTime"
             required
             maxlength="8000"
             placeholder="Ex.: Ação" /></label
         ><label
-          >Alcance<input
+          >Alcance<input autocomplete="off"
             v-model="form.range"
             required
             maxlength="8000"
             placeholder="Ex.: 18 metros" /></label
         ><label
-          >Duração<input
+          >Duração<input autocomplete="off"
             v-model="form.duration"
             required
             maxlength="8000"
             placeholder="Ex.: Concentração, até 1 minuto" /></label
         ><label
-          >Componentes<input
+          >Componentes<input autocomplete="off"
             v-model="form.components"
             required
             maxlength="8000"
@@ -164,10 +164,10 @@ async function save() {
     </section>
     <section class="form-section">
       <h2>Descrição completa</h2>
-      <label class="checkbox-label"><input type="checkbox" v-model="form.canUpcast"/><span>Permitir aprimoramento por círculo superior<small>Marque se a magia tem efeitos aprimorados ao gastar um espaço superior. Válido do 1º ao 8º círculo.</small></span></label>
+      <label class="checkbox-label"><input autocomplete="off" type="checkbox" v-model="form.canUpcast"/><span>Permitir aprimoramento por círculo superior<small>Marque se a magia tem efeitos aprimorados ao gastar um espaço superior. Válido do 1º ao 8º círculo.</small></span></label>
       <label
         ><span class="sr-only">Descrição da magia</span
-        ><textarea
+        ><textarea autocomplete="off"
           v-model="form.description"
           rows="11"
           required
@@ -180,7 +180,7 @@ async function save() {
       </p>
       <label
         >Imagem <span class="optional">(opcional)</span
-        ><input
+        ><input autocomplete="off"
           v-model="form.imagePath"
           maxlength="2000"
           placeholder="https://…"
@@ -193,7 +193,7 @@ async function save() {
       </p>
       <div class="class-options">
         <label v-for="c in state.classes" :key="c.id" class="checkbox-label"
-          ><input v-model="form.classIds" type="checkbox" :value="c.id" /><span
+          ><input autocomplete="off" v-model="form.classIds" type="checkbox" :value="c.id" /><span
             >{{ c.name }}<small>{{ c.source }}</small></span
           ></label
         >

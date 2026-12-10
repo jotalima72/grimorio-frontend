@@ -72,21 +72,21 @@ async function addClass() {
       <p class="muted">
         Compêndios e homebrews criados aqui ficam na sua conta.
       </p>
-      <form @submit.prevent="addSource">
+      <form autocomplete="off" @submit.prevent="addSource">
         <label
-          >Nome da coleção<input
+          >Nome da coleção<input autocomplete="off"
             v-model="sourceForm.name"
             required
             maxlength="200"
             placeholder="Ex.: Compêndio da nossa mesa" /></label
         ><label
-          >Tipo<select aria-label="Tipo" v-model="sourceForm.kind">
+          >Tipo<select autocomplete="off" aria-label="Tipo" v-model="sourceForm.kind">
             <option value="compendium">Compêndio</option>
             <option value="homebrew">Homebrew</option>
           </select></label
         ><label
           >Referência <span class="optional">(opcional)</span
-          ><input
+          ><input autocomplete="off"
             v-model="sourceForm.reference"
             maxlength="2000"
             placeholder="Livro, autor ou endereço"
@@ -103,15 +103,15 @@ async function addClass() {
         Depois, clique na classe para selecionar e adicionar várias magias de
         uma vez.
       </p>
-      <form @submit.prevent="addClass">
+      <form autocomplete="off" @submit.prevent="addClass">
         <label
-          >Nome da classe<input
+          >Nome da classe<input autocomplete="off"
             v-model="classForm.name"
             required
             maxlength="200"
             placeholder="Ex.: Tecnomante" /></label
         ><label
-          >Coleção<select aria-label="Coleção" v-model="classForm.sourceId">
+          >Coleção<select autocomplete="off" aria-label="Coleção" v-model="classForm.sourceId">
             <option value="">Meus homebrews (padrão)</option>
             <option v-for="s in ownSources" :key="s.id" :value="s.id">
               {{ s.name }}

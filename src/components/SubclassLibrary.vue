@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
       </button>
     </div>
     <label v-if="!character && options.length"
-      >Consultar subclasse<select
+      >Consultar subclasse<select autocomplete="off"
         aria-label="Consultar subclasse"
         v-model="selected"
         @change="consult"

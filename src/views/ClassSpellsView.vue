@@ -44,18 +44,18 @@ onBeforeUnmount(()=>{clearTimeout(timer);sequence++;controller?.abort();});
   <RouterLink to="/compendios" class="back-link"><ArrowLeft :size="15"/>Voltar às classes e compêndios</RouterLink>
   <div class="page-heading"><div><p class="breadcrumb">Lista de magias da classe</p><h1>{{currentClass?.name||'Adicionar magias à classe'}}</h1><p class="page-description">Selecione magias que esta classe ainda não possui. Os novos vínculos serão homebrews da sua conta, preservando o texto e a origem de cada magia.</p></div></div>
   <SubclassLibrary :class-id="classId" @spell="detailId=$event"/><div class="filters compact">
-    <label class="search-field"><span class="sr-only">Nome da magia</span><Search :size="18"/><input v-model="name" type="search" placeholder="Buscar pelo nome da magia…" :disabled="busy"/></label>
-    <label><span>Escola</span><select v-model="school" :disabled="busy"><option value="">Todas as escolas</option><option v-for="s in state.schools" :key="s.id" :value="s.id">{{s.name}}</option></select></label>
+    <label class="search-field"><span class="sr-only">Nome da magia</span><Search :size="18"/><input autocomplete="off" v-model="name" type="search" placeholder="Buscar pelo nome da magia…" :disabled="busy"/></label>
+    <label><span>Escola</span><select autocomplete="off" v-model="school" :disabled="busy"><option value="">Todas as escolas</option><option v-for="s in state.schools" :key="s.id" :value="s.id">{{s.name}}</option></select></label>
     <CircleFilter v-model="level" :disabled="busy"/>
   </div>
   <div class="results-caption"><span>{{total}} {{total===1?'magia sem vínculo':'magias sem vínculo'}} com a classe</span><button v-if="name||school||level!==''" type="button" class="text-button" :disabled="busy" @click="clearFilters">Limpar filtros</button></div>
   <p v-if="error" class="alert" role="alert">{{error}} <button class="text-button" :disabled="busy" @click="load">Tentar novamente</button></p>
   <div v-if="loading" class="skeleton-stack" aria-label="Carregando magias disponíveis"><div v-for="n in 5" :key="n" class="skeleton row"></div></div>
   <template v-else-if="!error&&spells.length">
-    <label class="page-selection"><input type="checkbox" :checked="pageSelected" :disabled="busy" @change="togglePage"/>Selecionar esta página</label>
+    <label class="page-selection"><input autocomplete="off" type="checkbox" :checked="pageSelected" :disabled="busy" @change="togglePage"/>Selecionar esta página</label>
     <div class="spell-table">
       <div v-for="spell in spells" :key="spell.id" class="selectable-spell" :class="{checked:selected.includes(spell.id)}">
-        <input type="checkbox" :aria-label="`Selecionar ${spell.name}`" :checked="selected.includes(spell.id)" :disabled="busy||(!selected.includes(spell.id)&&selected.length>=max)" @change="toggle(spell.id)"/>
+        <input autocomplete="off" type="checkbox" :aria-label="`Selecionar ${spell.name}`" :checked="selected.includes(spell.id)" :disabled="busy||(!selected.includes(spell.id)&&selected.length>=max)" @change="toggle(spell.id)"/>
         <button type="button" class="spell-name-button" @click="detailId=spell.id"><span class="circle-number">{{spell.level}}</span><span><strong>{{spell.name}}</strong><small>{{levelLabel(spell.level)}} · {{spell.school}}</small></span></button>
         <span class="tag">{{spell.sourceKind==='homebrew'?'Homebrew':spell.sourceKind==='book'?'Livro':'Compêndio'}}</span>
       </div>

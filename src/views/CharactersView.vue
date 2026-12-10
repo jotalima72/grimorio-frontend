@@ -190,17 +190,17 @@ async function remove(id) {
         <X :size="18" />
       </button>
     </div>
-    <form @submit.prevent="save">
+    <form autocomplete="off" @submit.prevent="save">
       <div class="form-grid">
         <label class="span-two"
-          >Nome<input
+          >Nome<input autocomplete="off"
             :disabled="busy"
             v-model="form.name"
             required
             maxlength="200"
             placeholder="Como seu personagem se chama?" /></label
         ><label
-          >Classe<select
+          >Classe<select autocomplete="off"
             :disabled="busy"
             aria-label="Classe"
             v-model="form.classId"
@@ -211,7 +211,7 @@ async function remove(id) {
             </option>
           </select></label
         ><label
-          >Nível<input
+          >Nível<input autocomplete="off"
             :disabled="busy"
             v-model="form.level"
             type="number"
@@ -220,9 +220,9 @@ async function remove(id) {
             required
         /></label>
       </div>
-      <section class="character-magic"><h3>Subclasse</h3><p class="hint">Escolha uma subclasse das fontes cadastradas a partir do nível 3. Os poderes e as magias dela ficam vinculados ao personagem automaticamente.</p><p v-if="subclassLoading" class="hint" role="status">Carregando subclasses…</p><p v-if="subclassError" class="alert">{{subclassError}} <button type="button" class="text-button" @click="loadSubclasses">Tentar novamente</button></p><label>Subclasse<select aria-label="Subclasse" v-model="form.subclassId" :disabled="busy||subclassLoading||Number(form.level)<3"><option value="">Sem subclasse</option><option v-for="sub in subclasses" :key="sub.id" :value="sub.id">{{sub.name}}</option></select></label><p v-if="selectedSubclass" class="hint">Fonte: {{selectedSubclass.source}} · página {{selectedSubclass.sourcePage}}</p><label v-if="subclassVariants.length">Opção da subclasse<select aria-label="Opção da subclasse" v-model="form.subclassVariant" :disabled="busy" required><option value="" disabled>Escolha uma opção</option><option v-for="variant in subclassVariants" :key="variant.id" :value="variant.id">{{variant.name}}</option></select></label><p v-if="Number(form.level)<3" class="hint">A subclasse fica disponível no nível 3.</p><p v-if="!subclassLoading&&!subclasses.length&&!subclassError" class="hint">Esta classe não tem subclasses cadastradas nas fontes disponíveis.</p></section>
+      <section class="character-magic"><h3>Subclasse</h3><p class="hint">Escolha uma subclasse das fontes cadastradas a partir do nível 3. Os poderes e as magias dela ficam vinculados ao personagem automaticamente.</p><p v-if="subclassLoading" class="hint" role="status">Carregando subclasses…</p><p v-if="subclassError" class="alert">{{subclassError}} <button type="button" class="text-button" @click="loadSubclasses">Tentar novamente</button></p><label>Subclasse<select autocomplete="off" aria-label="Subclasse" v-model="form.subclassId" :disabled="busy||subclassLoading||Number(form.level)<3"><option value="">Sem subclasse</option><option v-for="sub in subclasses" :key="sub.id" :value="sub.id">{{sub.name}}</option></select></label><p v-if="selectedSubclass" class="hint">Fonte: {{selectedSubclass.source}} · página {{selectedSubclass.sourcePage}}</p><label v-if="subclassVariants.length">Opção da subclasse<select autocomplete="off" aria-label="Opção da subclasse" v-model="form.subclassVariant" :disabled="busy" required><option value="" disabled>Escolha uma opção</option><option v-for="variant in subclassVariants" :key="variant.id" :value="variant.id">{{variant.name}}</option></select></label><p v-if="Number(form.level)<3" class="hint">A subclasse fica disponível no nível 3.</p><p v-if="!subclassLoading&&!subclasses.length&&!subclassError" class="hint">Esta classe não tem subclasses cadastradas nas fontes disponíveis.</p></section>
       <label v-if="editId" class="checkbox-label"
-        ><input
+        ><input autocomplete="off"
           :disabled="busy"
           v-model="form.clearPrepared"
           type="checkbox"
@@ -232,7 +232,7 @@ async function remove(id) {
         <h3>Conjuração</h3>
         <div class="form-grid">
           <label
-            >Atributo de conjuração<select
+            >Atributo de conjuração<select autocomplete="off"
               aria-label="Atributo de conjuração"
               v-model="form.spellcastingAbility"
               :disabled="busy"
@@ -247,7 +247,7 @@ async function remove(id) {
               </option>
             </select></label
           ><label v-if="form.spellcastingAbility"
-            >Valor do atributo<input
+            >Valor do atributo<input autocomplete="off"
               v-model="form.spellcastingScore"
               :disabled="busy"
               type="number"

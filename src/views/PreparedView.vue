@@ -190,13 +190,13 @@ onBeforeUnmount(() => epoch++);
     <div class="filters compact">
       <label class="search-field"
         ><span class="sr-only">Buscar nas preparadas</span
-        ><Search :size="18" /><input
+        ><Search :size="18" /><input autocomplete="off"
           v-model="name"
           placeholder="Buscar nas suas magias…"
           type="search" /></label
       ><label
         ><span class="sr-only">Escola</span
-        ><select v-model="school">
+        ><select autocomplete="off" v-model="school">
           <option value="">Todas as escolas</option>
           <option v-for="s in state.schools" :key="s.id" :value="s.id">
             {{ s.name }}

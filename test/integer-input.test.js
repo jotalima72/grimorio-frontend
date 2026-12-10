@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {integerDraft} from '../src/lib/integer-input.js';
+test('limites de dígitos rejeitam colagens, expoentes e decimais sem reinterpretar dano',()=>{const limits={digits:4,min:-9999,max:120};for(const raw of ['12345','-12345','1e9','1.5',' 10','+12'])assert.equal(integerDraft(raw,limits).accepted,false);assert.equal(integerDraft('-9999',limits).value,-9999);assert.equal(integerDraft('120',limits).error,'');assert.ok(integerDraft('121',limits).error);assert.equal(integerDraft('',limits).value,'');assert.ok(integerDraft('-',limits).error);});
+test('CA e bônus aceitam dois dígitos com mínimos distintos',()=>{assert.equal(integerDraft('99',{digits:2,min:1,max:99}).value,99);assert.equal(integerDraft('100',{digits:2,min:1,max:99}).accepted,false);assert.ok(integerDraft('0',{digits:2,min:1,max:99}).error);assert.equal(integerDraft('0',{digits:2,min:0,max:99}).error,'');assert.equal(integerDraft('-1',{digits:2,min:0,max:99}).accepted,false);});
