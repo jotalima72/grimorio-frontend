@@ -318,7 +318,7 @@ async function remove(id) {
           {{ c.preparedCount }} magias preparadas
         </p>
       </div>
-      <div class="character-actions"><RouterLink class="button" to="/talentos" @click="chooseCharacter(c.id)">Talentos</RouterLink>
+      <div class="character-actions"><RouterLink class="button" to="/ficha" @click="chooseCharacter(c.id)">Ficha</RouterLink>
         <RouterLink class="button" to="/" @click="chooseCharacter(c.id)"
           >Abrir grimório<ArrowRight :size="16" /></RouterLink
         ><button

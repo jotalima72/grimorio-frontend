@@ -1,5 +1,6 @@
 <script setup>
 import CharacterFeats from '../components/CharacterFeats.vue';
+import SpeciesFeatures from '../components/SpeciesFeatures.vue';
 import SubclassLibrary from '../components/SubclassLibrary.vue';
 import CastSpellDialog from '../components/CastSpellDialog.vue';
 import CharacterMagicSummary from '../components/CharacterMagicSummary.vue';
@@ -25,8 +26,8 @@ const spells = ref([]),
   level = ref(""),
   selectedId = ref(null),
   pendingIds = ref([]);
-const featuresReady=ref(false), featsReady=ref(false);
-const pageLoading=computed(()=>loading.value||slotState.value.loading||!featuresReady.value||(activeCharacter.value?.hasFeats&&!featsReady.value));
+const featuresReady=ref(false), featsReady=ref(false),speciesReady=ref(false);
+const pageLoading=computed(()=>loading.value||slotState.value.loading||!speciesReady.value||!featuresReady.value||(activeCharacter.value?.hasFeats&&!featsReady.value));
 let epoch = 0;
 const tracker = ref(null),
   slotState = ref({ rows: [], loading: true, busy: false }),
@@ -124,7 +125,7 @@ watch(
   () => state.activeId,
   () => {
     slotState.value = { rows: [], loading: true, busy: false };
-    featuresReady.value=false;featsReady.value=false;
+    featuresReady.value=false;featsReady.value=false;speciesReady.value=false;
     load();
   },
   { immediate: true },
@@ -189,7 +190,9 @@ onBeforeUnmount(() => epoch++);
       <div v-if="castingState.lastUse" class="casting-status-row"><span>Último uso: <strong>{{castingState.lastUse.name}}</strong> · {{castingState.lastUse.spellRecall?.retained?'Espaço preservado (Dádiva)':castingState.lastUse.freeUse?'Uso gratuito de talento':castingState.lastUse.level?`${castingState.lastUse.level}º círculo`:'Truque'}}</span><button class="button" :disabled="actionBusy||slotState.busy" @click="undoUse">{{undoBusy?'Salvando…':'Desfazer uso'}}</button></div>
     </section>
     <CharacterFeats v-if="activeCharacter.hasFeats" :key="activeCharacter.id" :character="activeCharacter" @ready="featsReady=true"/>
+    <p v-else class="feat-entry"><RouterLink class="text-button" to="/talentos">Adicionar talentos ao personagem</RouterLink></p>
     <SubclassLibrary :key="activeCharacter.id" :character="activeCharacter" @ready="featuresReady=true" @spell="selectedId=$event"/>
+    <SpeciesFeatures :key="activeCharacter.id" :character="activeCharacter" @ready="speciesReady=true" @spell="selectedId=$event"/>
     <div class="filters compact">
       <label class="search-field"
         ><span class="sr-only">Buscar nas preparadas</span
@@ -289,6 +292,8 @@ onBeforeUnmount(() => epoch++);
   <CastSpellDialog v-if="castChoice" :spell="castChoice" :slots="slotState.rows" :concentration="castingState.concentration" :busy="actionBusy" :error="castError" @close="castChoice=null" @cast="castSpell"/>
 </template>
 <style scoped>
+.feat-entry{margin:0 0 24px;font-size:.88rem}
+
 .prepared-area{position:relative;min-height:320px}
 .prepared-content.is-loading{visibility:hidden;pointer-events:none}
 .prepared-loading{position:absolute;inset:0 0 auto;padding-top:18px}

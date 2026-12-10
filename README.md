@@ -93,3 +93,16 @@ Publique primeiro o backend e depois o frontend. Não é necessária uma migraç
 ### Tema claro e escuro
 
 O botão de sol/lua no cabeçalho alterna o tema, inclusive antes de entrar na conta. A primeira visita acompanha o tema do sistema; após uma escolha, `grimorio.theme` no navegador tem prioridade. A preferência sincroniza entre abas. `public/theme.js` aplica o tema antes de carregar o app para evitar um clarão do tema oposto. Os componentes usam as mesmas variáveis de superfície, texto, ação, seleção e erro nos dois temas.
+
+### Ficha do personagem
+
+A rota `/ficha` compartilha os personagens da conta com o Grimório e utiliza uma paleta azul, com suporte aos temas claro e escuro. A navegação e os cartões de personagens oferecem acesso à ficha. A página reúne atributos, salvaguardas, 18 perícias, iniciativa, Percepção passiva, espécie/linhagem, anotações e consulta dos poderes de classe/subclasse. As alterações exigem Salvar ficha; sair pela navegação com alterações não salvas pede confirmação. A troca pelo seletor de personagem descarta o rascunho com aviso. A preferência global de tema permanece a mesma ao alternar entre a ficha azul e o Grimório verde.
+
+Requer a API com migração PostgreSQL 10 / SQLite 11; publique o backend antes da interface. Espécies e poderes têm texto de regras para consulta; os recursos de combate e as magias raciais continuam sendo aplicados pelo jogador. Esta etapa não adiciona inventário, ataques ou CA.
+
+
+A ficha agora abre em modo de apresentação em `/ficha`; a edição fica em `/ficha/editar`. A tela de jogo permite atualizar vida restante e temporária e alternar escudo/inspiração sem editar atributos. Vida total é configurada na edição. Os contadores de morte aparecem com vida zero/negativa, e os valores ficam salvos no servidor. As perícias são agrupadas sob cada atributo, somente com nome e bônus; talentos e características aparecem em seguida. Espécie e anotações ficam abaixo como referências recolhíveis. Deslocamento e Visão no Escuro mostram quadrados e metros (1 q = 1,5 m), e um conversor permite consultar outras distâncias sem arredondar valores para quadrados inteiros.
+
+Os talentos também podem ser gerenciados em `/ficha/editar`: a seção oferece adicionar pelo catálogo, editar escolhas e remover talentos. Cada confirmação salva o talento imediatamente e atualiza a prévia dos bônus sem descartar o rascunho dos atributos. O botão Salvar ficha permanece depois de todo o conteúdo, incluindo talentos, e envia o formulário da ficha. A página `/talentos` utiliza o mesmo gerenciador.
+
+A ficha e o Grimório exibem o mesmo bloco recolhível de Características de espécie, com traços da linhagem selecionada, disponibilidade por nível e acesso aos detalhes das magias citadas. Níveis futuros são opcionais. A rota de preparadas aguarda também a carga de espécie antes de revelar o conteúdo, preservando o carregamento estável. Esta consulta requer PostgreSQL 11 / SQLite 12.

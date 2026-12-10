@@ -4,10 +4,10 @@ import {
   BookOpen,
   LogOut,
   Users,
-  Library,
   ScrollText,
   Plus,
   Sun,
+  Shield,
   Moon,
 } from "@lucide/vue";
 import { useRouter } from "vue-router";
@@ -24,10 +24,11 @@ watch(
 onBeforeUnmount(() => clearTimeout(noticeTimer));
 const router = useRouter();
 const navigation = ref(null);
+watch(()=>router.currentRoute.value.path,path=>{document.documentElement.dataset.workspace=path.startsWith('/ficha')?'sheet':'spells';},{immediate:true});
 watch([() => router.currentRoute.value.path, () => state.ready, () => state.user], async () => {
   await nextTick();
   const nav = navigation.value;
-  const current = nav?.querySelector('[aria-current="page"]');
+  const current = nav?.querySelector('[aria-current="page"], .current');
   if (!current || nav.scrollWidth <= nav.clientWidth) return;
   const bounds = nav.getBoundingClientRect(), active = current.getBoundingClientRect();
   if (active.left < bounds.left) nav.scrollLeft += active.left - bounds.left;
@@ -86,15 +87,10 @@ async function leave() {
           {{ activeCharacter.class }} · Nível {{ activeCharacter.level }}
         </div>
         <nav ref="navigation" aria-label="Navegação principal">
-          <RouterLink to="/" exact-active-class="current"
-            ><ScrollText :size="18" />Magias preparadas</RouterLink
-          ><RouterLink to="/preparar" active-class="current"
-            ><Library :size="18" />Preparar magias</RouterLink
-          ><RouterLink to="/personagens" active-class="current"
-            ><Users :size="18" />Personagens</RouterLink
-          ><RouterLink to="/talentos" active-class="current"><BookOpen :size="18" />Talentos</RouterLink><RouterLink to="/compendios" active-class="current"
-            ><BookOpen :size="18" />Classes e compêndios</RouterLink
-          >
+          <RouterLink to="/" exact-active-class="current" :class="{current:['/preparar','/talentos'].includes($route.path)}"><ScrollText :size="18"/>Magias preparadas</RouterLink>
+          <RouterLink to="/ficha" active-class="current" :class="{current:$route.path.startsWith('/ficha')}"><Shield :size="18"/>Ficha do personagem</RouterLink>
+          <RouterLink to="/personagens" active-class="current"><Users :size="18"/>Personagens</RouterLink>
+          <RouterLink to="/compendios" active-class="current"><BookOpen :size="18"/>Classes e compêndios</RouterLink>
         </nav>
         <RouterLink class="sidebar-new" to="/magias/nova"
           ><Plus :size="18" />Nova magia homebrew</RouterLink
