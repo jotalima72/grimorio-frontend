@@ -59,7 +59,7 @@ async function leave() {
     </div>
     </div>
   </header>
-  <main v-if="!state.ready" id="main" class="empty-state" tabindex="-1" aria-busy="true">
+  <main v-if="!state.ready&&!$route.meta.authStandalone" id="main" class="empty-state" tabindex="-1" aria-busy="true">
     <BookOpen :size="38" :stroke-width="1.3"/>
     <h1>Reconectando ao seu grimório</h1>
     <p role="status">{{state.restoreAttempt>1?'O servidor ainda está iniciando ou sem conexão. Tentaremos novamente automaticamente.':'Estamos conectando ao servidor para verificar sua sessão. Isso pode levar alguns instantes.'}}</p>
@@ -68,7 +68,7 @@ async function leave() {
     <button v-if="!state.restoring" class="button primary" @click="restore()">Tentar novamente</button>
     <button class="text-button" @click="useAnotherAccount">Entrar com outra conta</button>
   </main>
-  <template v-else-if="state.user">
+  <template v-else-if="state.user&&!$route.meta.authStandalone">
     <div class="app-layout">
       <aside class="navigation">
         <label class="select-label" for="active-character"

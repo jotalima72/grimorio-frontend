@@ -9,6 +9,8 @@ const router = createRouter({
       component: () => import("./views/AuthView.vue"),
       meta: { public: true },
     },
+    {path:'/recuperar-senha',component:()=>import('./views/ForgotPasswordView.vue'),meta:{public:true,authStandalone:true}},
+    {path:'/redefinir-senha',component:()=>import('./views/ResetPasswordView.vue'),meta:{public:true,authStandalone:true}},
     { path: "/", component: () => import("./views/PreparedView.vue") },
     { path: "/ficha/editar", component: () => import("./views/SheetEditView.vue") },
     { path: "/ficha", component: () => import("./views/SheetView.vue") },
@@ -35,6 +37,7 @@ const router = createRouter({
   ],
 });
 router.beforeEach(async (to) => {
+  if(to.meta.authStandalone)return true;
   await waitForSession();
   if (!to.meta.public && !state.user) return "/entrar";
   if (to.path === "/entrar" && state.user) return "/";

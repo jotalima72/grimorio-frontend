@@ -1,15 +1,12 @@
 <script setup>
-import CharacterSelections from '../components/CharacterSelections.vue';
+import CharacterFeatures from '../components/CharacterFeatures.vue';
 import CharacterCombat from '../components/CharacterCombat.vue';
-import CharacterFeats from '../components/CharacterFeats.vue';
-import SpeciesFeatures from '../components/SpeciesFeatures.vue';
-import SubclassLibrary from '../components/SubclassLibrary.vue';
 import CastSpellDialog from '../components/CastSpellDialog.vue';
 import CharacterMagicSummary from '../components/CharacterMagicSummary.vue';
 import CircleFilter from "../components/CircleFilter.vue";
 import SpellSlots from "../components/SpellSlots.vue";
 import { ref, computed, watch, onBeforeUnmount } from "vue";
-import { Search, Plus, ArrowRight, ScrollText, ChevronRight } from "@lucide/vue";
+import { Search, Plus, ArrowRight, ScrollText } from "@lucide/vue";
 import { request } from "../lib/api";
 import {
   state,
@@ -266,16 +263,7 @@ onBeforeUnmount(() => epoch++);
     <p v-if="spells.length" class="list-footnote">
       Selecione o nome de uma magia para consultar a descrição completa.
     </p></div></div>
-    <details :key="activeCharacter.id" class="character-powers">
-      <summary><ChevronRight :size="18" class="powers-chevron" aria-hidden="true"/>Consultar poderes do personagem</summary>
-      <div class="character-powers-content">
-      <CharacterSelections :character="activeCharacter" @spell="selectedId=$event"/>
-    <CharacterFeats v-if="activeCharacter.hasFeats" :key="activeCharacter.id" :character="activeCharacter" @spell="selectedId=$event"/>
-    <p v-else class="feat-entry"><RouterLink class="text-button" to="/talentos">Adicionar talentos ao personagem</RouterLink></p>
-    <SubclassLibrary :key="activeCharacter.id" :character="activeCharacter" @changed="load" @spell="selectedId=$event"/>
-    <SpeciesFeatures :key="activeCharacter.id" :character="activeCharacter" @spell="selectedId=$event"/>
-      </div>
-    </details>
+    <CharacterFeatures :character="activeCharacter" @spell="selectedId=$event"/>
     </template
   >
   <SpellPanel
@@ -300,16 +288,8 @@ onBeforeUnmount(() => epoch++);
   <CastSpellDialog v-if="castChoice" :spell="castChoice" :slots="slotState.rows" :concentration="castingState.concentration" :busy="actionBusy" :error="castError" @close="castChoice=null" @cast="castSpell"/>
 </template>
 <style scoped>
-.character-powers{margin-top:32px;border-top:1px solid var(--border)}
-.character-powers>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:18px 0;font-size:1rem;font-weight:600;color:var(--green);line-height:1.5}
-.character-powers>summary::-webkit-details-marker{display:none}
-.character-powers[open]>summary>.powers-chevron{transform:rotate(90deg)}
-.powers-chevron{flex-shrink:0}
-.character-powers-content{padding-top:4px}
-.character-powers-content>:first-child{border-top:0}
 
 .repertoire-summary{border-bottom:0}
-.feat-entry{margin:0 0 24px;font-size:.88rem}
 
 .prepared-area{position:relative;min-height:320px}
 .prepared-content.is-loading{visibility:hidden;pointer-events:none}

@@ -1,5 +1,5 @@
 <script setup>
-import CharacterSelections from '../components/CharacterSelections.vue';
+import CharacterFeatures from '../components/CharacterFeatures.vue';
 import {ref,watch,onBeforeUnmount} from 'vue';
 import {Pencil,Users} from '@lucide/vue';
 import {request} from '../lib/api';
@@ -7,9 +7,6 @@ import {state,activeCharacter} from '../lib/store';
 import {signed} from '../lib/character-magic';
 import {toSquares,distanceNumber} from '../lib/distance';
 import CharacterCombat from '../components/CharacterCombat.vue';
-import CharacterFeats from '../components/CharacterFeats.vue';
-import SpeciesFeatures from '../components/SpeciesFeatures.vue';
-import SubclassLibrary from '../components/SubclassLibrary.vue';
 import SpellPanel from '../components/SpellPanel.vue';
 const sheet=ref(null),loading=ref(false),error=ref(''),selectedSpell=ref(null),meters=ref(9);
 let controller,epoch=0;
@@ -26,8 +23,7 @@ watch(()=>state.activeId,load,{immediate:true});onBeforeUnmount(()=>{epoch++;con
   <CharacterCombat :initial-sheet="sheet"/>
 
   <section class="presentation-attributes" aria-labelledby="attributes-title"><div class="section-heading"><h2 id="attributes-title">Atributos e perícias</h2><span class="hint">Bônus prontos para a mesa</span></div><div class="attribute-columns"><article v-for="a in sheet.abilities" :key="a.id" class="attribute-block"><header><div><h3>{{a.name}}</h3><span class="ability-value">{{a.effective===null?'Não configurado':`Valor ${a.effective}`}}</span></div><strong class="attribute-modifier">{{format(a.modifier)}}</strong></header><div class="attribute-save"><span>Salvaguarda<span v-if="a.proficient" class="sr-only"> proficiente</span></span><strong>{{format(a.modifier===null?null:a.modifier+(a.proficient?sheet.character.proficiencyBonus:0))}}</strong></div><ul class="attribute-skills" :aria-label="`Perícias de ${a.name}`"><li v-for="skill in sheet.skills.filter(s=>s.ability===a.id)" :key="skill.id"><span>{{skill.name}}</span><strong>{{format(skill.bonus)}}</strong></li></ul><p v-if="!sheet.skills.some(s=>s.ability===a.id)" class="hint no-skills">Nenhuma perícia associada.</p></article></div></section>
-  <CharacterSelections :character="activeCharacter" @spell="selectedSpell=$event"/>
-  <section class="sheet-powers" aria-label="Talentos e características"><CharacterFeats v-if="activeCharacter.hasFeats" :character="activeCharacter" edit-in-sheet @spell="selectedSpell=$event"/><div v-else class="no-feats"><h2>Talentos</h2><p class="hint">Nenhum talento vinculado a este personagem.</p><RouterLink class="text-button" to="/ficha/editar">Adicionar talentos</RouterLink></div><SubclassLibrary :character="activeCharacter" @spell="selectedSpell=$event"/><SpeciesFeatures :character="activeCharacter" @spell="selectedSpell=$event"/></section>
+  <CharacterFeatures :character="activeCharacter" @spell="selectedSpell=$event"/>
   <section class="sheet-references"><details v-if="sheet.notes"><summary>Anotações do personagem</summary><p class="reference-text">{{sheet.notes}}</p></details><div class="distance-converter"><label for="distance-meters">Converter distância</label><div><input id="distance-meters" aria-label="Distância em metros" type="number" min="0" step="any" v-model.number="meters"/><span>m</span><span aria-hidden="true">=</span><output for="distance-meters">{{meters===''||meters<0?'—':distanceNumber(toSquares(meters))}} q</output></div><p class="hint">1 quadrado = 1,5 metro.</p></div></section>
  </template>
 
