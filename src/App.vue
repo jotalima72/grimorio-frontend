@@ -87,7 +87,7 @@ async function leave() {
           {{ activeCharacter.class }} · Nível {{ activeCharacter.level }}
         </div>
         <nav ref="navigation" aria-label="Navegação principal">
-          <RouterLink to="/" exact-active-class="current" :class="{current:['/preparar','/talentos'].includes($route.path)}"><ScrollText :size="18"/>Magias preparadas</RouterLink>
+          <RouterLink to="/" exact-active-class="current" :class="{current:['/preparar','/talentos'].includes($route.path)}"><ScrollText :size="18"/>Grimório</RouterLink>
           <RouterLink to="/ficha" active-class="current" :class="{current:$route.path.startsWith('/ficha')}"><Shield :size="18"/>Ficha do personagem</RouterLink>
           <RouterLink to="/personagens" active-class="current"><Users :size="18"/>Personagens</RouterLink>
           <RouterLink to="/compendios" active-class="current"><BookOpen :size="18"/>Classes e compêndios</RouterLink>

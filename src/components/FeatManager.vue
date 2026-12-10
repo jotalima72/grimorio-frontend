@@ -26,6 +26,8 @@ async function remove(id){if(busy.value||!activeCharacter.value)return;busy.valu
 async function reset(){if(busy.value||!activeCharacter.value)return;busy.value=true;ownedError.value='';const id=state.activeId;try{await request(`/characters/${id}/feats/reset`,{method:'POST'});if(state.activeId===id)await loadOwned();notify('Usos dos talentos restaurados após o Descanso Longo.');}catch(e){ownedError.value=e.message;}finally{busy.value=false;}}
 watch([name,category],()=>{offset.value=0;clearTimeout(timer);controller?.abort();epoch++;timer=setTimeout(load,250);});
 watch(offset,()=>{clearTimeout(timer);load();});watch(()=>state.activeId,()=>{selected.value=null;confirmDelete.value=null;loadOwned();},{immediate:true});load();onBeforeUnmount(()=>{epoch++;ownedEpoch++;clearTimeout(timer);controller?.abort();});
+function focusCategory(value=''){category.value=value;offset.value=0;}
+defineExpose({focusCategory});
 </script>
 <template><div v-if="!embedded" class="page-heading"><div><h1>Talentos</h1><p class="page-description">Consulte os benefícios e escolha os talentos de {{activeCharacter?.name||'seu personagem'}}.</p></div></div>
 <section v-if="activeCharacter" class="owned-feats"><div class="section-heading"><h2>Talentos de {{activeCharacter.name}}</h2><button v-if="hasUses" class="button" :disabled="busy" @click="reset">{{busy?'Salvando…':'Restaurar usos (Descanso Longo)'}}</button></div><p v-if="ownedLoading" class="hint" role="status">Carregando talentos do personagem…</p><p v-else-if="!owned.length&&!ownedError" class="hint">Nenhum talento selecionado. Escolha no catálogo abaixo; os bônus compatíveis e as magias concedidas serão aplicados automaticamente.</p>

@@ -1,4 +1,6 @@
 <script setup>
+import CharacterSelections from '../components/CharacterSelections.vue';
+import CharacterCombat from '../components/CharacterCombat.vue';
 import CharacterFeats from '../components/CharacterFeats.vue';
 import SpeciesFeatures from '../components/SpeciesFeatures.vue';
 import SubclassLibrary from '../components/SubclassLibrary.vue';
@@ -7,7 +9,7 @@ import CharacterMagicSummary from '../components/CharacterMagicSummary.vue';
 import CircleFilter from "../components/CircleFilter.vue";
 import SpellSlots from "../components/SpellSlots.vue";
 import { ref, computed, watch, onBeforeUnmount } from "vue";
-import { Search, Plus, ArrowRight, ScrollText } from "@lucide/vue";
+import { Search, Plus, ArrowRight, ScrollText, ChevronRight } from "@lucide/vue";
 import { request } from "../lib/api";
 import {
   state,
@@ -26,8 +28,7 @@ const spells = ref([]),
   level = ref(""),
   selectedId = ref(null),
   pendingIds = ref([]);
-const featuresReady=ref(false), featsReady=ref(false),speciesReady=ref(false);
-const pageLoading=computed(()=>loading.value||slotState.value.loading||!speciesReady.value||!featuresReady.value||(activeCharacter.value?.hasFeats&&!featsReady.value));
+const pageLoading=computed(()=>loading.value||slotState.value.loading);
 let epoch = 0;
 const tracker = ref(null),
   slotState = ref({ rows: [], loading: true, busy: false }),
@@ -125,7 +126,6 @@ watch(
   () => state.activeId,
   () => {
     slotState.value = { rows: [], loading: true, busy: false };
-    featuresReady.value=false;featsReady.value=false;speciesReady.value=false;
     load();
   },
   { immediate: true },
@@ -174,9 +174,10 @@ onBeforeUnmount(() => epoch++);
         {{ activeCharacter.level }}</span
       >
     </div>
+    <CharacterCombat/>
     <CharacterMagicSummary :character="activeCharacter"/>
     <div class="prepared-area" :aria-busy="pageLoading">
-    <div v-if="pageLoading" class="prepared-loading" role="status" aria-label="Carregando grimório" aria-busy="true"><p class="hint">Carregando espaços, poderes e magias do personagem…</p><div class="slots-skeleton" aria-hidden="true"><div class="skeleton slots-skeleton-title"/><div class="slots-skeleton-grid"><div v-for="n in 6" :key="n" class="slots-skeleton-card"><div class="skeleton slots-skeleton-label"/><div class="skeleton slots-skeleton-count"/><div class="slots-skeleton-controls"><div class="skeleton slots-skeleton-step"/><div class="skeleton slots-skeleton-marks"/><div class="skeleton slots-skeleton-step"/></div></div></div></div><div class="skeleton-stack" aria-hidden="true"><div class="skeleton"/><div class="skeleton row"/></div></div>
+    <div v-if="pageLoading" class="prepared-loading" role="status" aria-label="Carregando grimório" aria-busy="true"><p class="hint">Carregando espaços e magias do personagem…</p><div class="slots-skeleton" aria-hidden="true"><div class="skeleton slots-skeleton-title"/><div class="slots-skeleton-grid"><div v-for="n in 6" :key="n" class="slots-skeleton-card"><div class="skeleton slots-skeleton-label"/><div class="skeleton slots-skeleton-count"/><div class="slots-skeleton-controls"><div class="skeleton slots-skeleton-step"/><div class="skeleton slots-skeleton-marks"/><div class="skeleton slots-skeleton-step"/></div></div></div></div><div class="skeleton-stack" aria-hidden="true"><div class="skeleton"/><div class="skeleton row"/></div></div>
     <div class="prepared-content" :class="{'is-loading':pageLoading}" :inert="pageLoading" :aria-hidden="pageLoading">
     <SpellSlots
       ref="tracker"
@@ -189,10 +190,6 @@ onBeforeUnmount(() => epoch++);
       <div v-if="castingState.concentration" class="casting-status-row"><div><strong>Concentração: {{castingState.concentration.name}}</strong><p>{{castingState.concentration.duration}}</p><p v-if="activeCharacter.concentrationAdvantage" class="hint">Conjurador Bélico: Vantagem nas salvaguardas para manter Concentração.</p></div><button class="button" :disabled="actionBusy||slotState.busy" @click="endConcentration">{{undoBusy?'Salvando…':'Encerrar concentração'}}</button></div>
       <div v-if="castingState.lastUse" class="casting-status-row"><span>Último uso: <strong>{{castingState.lastUse.name}}</strong> · {{castingState.lastUse.spellRecall?.retained?'Espaço preservado (Dádiva)':castingState.lastUse.freeUse?'Uso gratuito de talento':castingState.lastUse.level?`${castingState.lastUse.level}º círculo`:'Truque'}}</span><button class="button" :disabled="actionBusy||slotState.busy" @click="undoUse">{{undoBusy?'Salvando…':'Desfazer uso'}}</button></div>
     </section>
-    <CharacterFeats v-if="activeCharacter.hasFeats" :key="activeCharacter.id" :character="activeCharacter" @ready="featsReady=true" @spell="selectedId=$event"/>
-    <p v-else class="feat-entry"><RouterLink class="text-button" to="/talentos">Adicionar talentos ao personagem</RouterLink></p>
-    <SubclassLibrary :key="activeCharacter.id" :character="activeCharacter" @ready="featuresReady=true" @spell="selectedId=$event"/>
-    <SpeciesFeatures :key="activeCharacter.id" :character="activeCharacter" @ready="speciesReady=true" @spell="selectedId=$event"/>
     <div class="filters compact">
       <label class="search-field"
         ><span class="sr-only">Buscar nas preparadas</span
@@ -268,7 +265,18 @@ onBeforeUnmount(() => epoch++);
     </section>
     <p v-if="spells.length" class="list-footnote">
       Selecione o nome de uma magia para consultar a descrição completa.
-    </p></div></div></template
+    </p></div></div>
+    <details :key="activeCharacter.id" class="character-powers">
+      <summary><ChevronRight :size="18" class="powers-chevron" aria-hidden="true"/>Consultar poderes do personagem</summary>
+      <div class="character-powers-content">
+      <CharacterSelections :character="activeCharacter" @spell="selectedId=$event"/>
+    <CharacterFeats v-if="activeCharacter.hasFeats" :key="activeCharacter.id" :character="activeCharacter" @spell="selectedId=$event"/>
+    <p v-else class="feat-entry"><RouterLink class="text-button" to="/talentos">Adicionar talentos ao personagem</RouterLink></p>
+    <SubclassLibrary :key="activeCharacter.id" :character="activeCharacter" @changed="load" @spell="selectedId=$event"/>
+    <SpeciesFeatures :key="activeCharacter.id" :character="activeCharacter" @spell="selectedId=$event"/>
+      </div>
+    </details>
+    </template
   >
   <SpellPanel
     v-if="selectedId"
@@ -292,6 +300,15 @@ onBeforeUnmount(() => epoch++);
   <CastSpellDialog v-if="castChoice" :spell="castChoice" :slots="slotState.rows" :concentration="castingState.concentration" :busy="actionBusy" :error="castError" @close="castChoice=null" @cast="castSpell"/>
 </template>
 <style scoped>
+.character-powers{margin-top:32px;border-top:1px solid var(--border)}
+.character-powers>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:18px 0;font-size:1rem;font-weight:600;color:var(--green);line-height:1.5}
+.character-powers>summary::-webkit-details-marker{display:none}
+.character-powers[open]>summary>.powers-chevron{transform:rotate(90deg)}
+.powers-chevron{flex-shrink:0}
+.character-powers-content{padding-top:4px}
+.character-powers-content>:first-child{border-top:0}
+
+.repertoire-summary{border-bottom:0}
 .feat-entry{margin:0 0 24px;font-size:.88rem}
 
 .prepared-area{position:relative;min-height:320px}

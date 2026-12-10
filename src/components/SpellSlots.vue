@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.slot-tracker{margin:18px 0 22px;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.slot-tracker{margin:18px 0 22px;padding:16px 0;border-top:1px solid var(--border);}
 .slot-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .slot-heading h2{font-size:1.05rem}
 .slot-heading>.text-button{font-size:.8rem;min-height:32px;flex-shrink:0}

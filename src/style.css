@@ -14,8 +14,8 @@ body:has(dialog[open]){overflow:hidden}
 /* Preserve viewport width when asynchronous content or dialogs change scrolling. */
 html{scrollbar-gutter:stable}
 
-/* The sidebar height follows the viewport, independently of async page content. */
-@media(min-width:761px){.navigation{align-self:start;min-height:calc(100svh - 73px)}}
+/* Keep desktop navigation visible while the page scrolls, with its own overflow. */
+@media(min-width:761px){.navigation{position:sticky;top:0;align-self:start;height:100svh;overflow-y:auto;overscroll-behavior-y:contain}}
 
 :root[data-theme="dark"]{color-scheme:dark;--page:#101b18;--ink:#e5eee8;--muted:#a9bbb0;--green:#a8d0b7;--green-hover:#badfc7;--subtle:#22362d;--border:#385047;--white:#172620;--danger:#8e433b;--focus:#b7dfc4;--nav-bg:#14211d;--nav-hover:#22362d;--nav-active:#2b4638;--row-selected:#203b2e;--prepared-bg:#294735;--prepared-border:#577b62;--error-bg:#35221f;--error-border:#75473e;--error-text:#ffd2c8;--on-accent:#13271b;--on-danger:#fff1ee}
 .header-actions{margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0}

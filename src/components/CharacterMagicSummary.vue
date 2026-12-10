@@ -19,11 +19,7 @@ const configured = computed(() => !!props.character?.spellcastingAbility && Numb
       </dt>
       <dd>{{ signed(character.spellcastingModifier) }}</dd>
     </div>
-    <div>
-      <dt>Proficiência</dt>
-      <dd>{{ signed(character.proficiencyBonus) }}</dd>
-    </div>
-    <div>
+<div>
       <dt>CD das magias</dt>
       <dd>{{ character.spellSaveDc }}</dd>
     </div>
@@ -34,12 +30,12 @@ const configured = computed(() => !!props.character?.spellcastingAbility && Numb
   </dl>
   <p v-if="configured&&character.featAbilityBonus" class="hint">Atributo efetivo {{character.effectiveSpellcastingScore}}: base {{character.spellcastingScore}} + {{character.featAbilityBonus}} de talentos.</p>
   <div v-if="!configured&&character" class="magic-reminder">
-    <p>Configure o atributo de conjuração e seu valor para visualizar o modificador, a CD das magias e o bônus de ataque mágico.</p>
+    <p>Defina o atributo de conjuração para calcular a CD e o ataque mágico.</p>
     <RouterLink class="text-button" to="/personagens">Configurar em Personagens</RouterLink>
   </div>
 </template>
 <style scoped>
-.magic-reminder { margin: 0 0 24px; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: .9rem; line-height: 1.6; }
+.magic-reminder { margin: 0 0 24px; padding: 16px 0;   font-size: .9rem; line-height: 1.6; }
 .magic-reminder p { margin: 0 0 8px; max-width: 70ch; }
 .magic-summary {
   display: flex;
@@ -47,8 +43,8 @@ const configured = computed(() => !!props.character?.spellcastingAbility && Numb
   gap: 16px 32px;
   margin: 0 0 24px;
   padding: 16px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+
+
   font-variant-numeric: tabular-nums;
 }
 .magic-summary > div {

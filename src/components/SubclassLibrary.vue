@@ -1,10 +1,12 @@
 <script setup>
+import FeatureChoices from './FeatureChoices.vue';
+import PowerDescription from './PowerDescription.vue';
 import { ref, watch, onBeforeUnmount, computed } from "vue";
 import { request } from "../lib/api";
 import { state } from "../lib/store";
 import { ChevronRight } from "@lucide/vue";
 const props = defineProps({ classId: Number, character: Object });
-const emit = defineEmits(["spell", "ready"]);
+const emit = defineEmits(["spell", "ready", "changed"]);
 const className = computed(() => props.character?.class || state.classes.find(c => c.id === props.classId)?.name || "Classe");
 const baseFeatures = ref([]);
 const baseVisible = computed(() =>
@@ -181,16 +183,16 @@ onBeforeUnmount(() => {
               }}</small
             >
           </summary>
-          <p class="feature-description">{{ feature.description }}</p>
+          <FeatureChoices v-if="character&&feature.choice" :feature="feature" kind="class" :character="character" @saved="feature.choice=$event;emit('changed')" @reload="load"/>
+          <details v-if="character&&feature.choice" class="feature-rules"><summary>Regras e texto completo de {{feature.name}}</summary><PowerDescription :text="feature.description"/></details>
+          <PowerDescription v-else :text="feature.description"/>
           <p v-if="feature.note" class="hint">{{ feature.note }}</p>
           <p class="hint">
             {{ feature.source }} · página {{ feature.sourcePage }}
           </p>
         </details></section>
       <section v-if="data?.subclass" class="feature-group subclass-feature-group" :aria-label="`Características de subclasse: ${data.subclass.name}`"><h3>Subclasse · {{data.subclass.name}}</h3><p class="hint">
-          {{ data.subclass.source }} · página {{ data.subclass.sourcePage }}. As
-          características e magias são liberadas pelo nível do personagem.
-          Escolhas, custos e limites específicos estão descritos em cada poder.
+          {{ data.subclass.source }} · página {{ data.subclass.sourcePage }}
         </p>
         <details
           v-for="feature in features"
@@ -210,7 +212,9 @@ onBeforeUnmount(() => {
               }}</small
             >
           </summary>
-          <p class="feature-description">{{ feature.description }}</p>
+          <FeatureChoices v-if="character&&feature.choice" :feature="feature" kind="subclass" :character="character" @saved="feature.choice=$event;emit('changed')" @reload="load"/>
+          <details v-if="character&&feature.choice" class="feature-rules"><summary>Regras e texto completo de {{feature.name}}</summary><PowerDescription :text="feature.description"/></details>
+          <PowerDescription v-else :text="feature.description"/>
           <p class="hint">
             {{ data.subclass.source }} · página {{ feature.sourcePage }}
           </p>
@@ -257,6 +261,8 @@ onBeforeUnmount(() => {
   </section>
 </template>
 <style scoped>
+.feature-rules{margin:14px 0}.feature-rules>summary{cursor:pointer;font-size:.85rem;line-height:1.6;color:var(--muted)}
+
 .feature-group{margin-top:18px;min-width:0}.feature-group+.feature-group{margin-top:28px;padding-top:16px;border-top:1px solid var(--border)}.feature-group>h3{color:var(--green);font-size:1rem;margin:0 0 10px;overflow-wrap:anywhere}.feature-group>.hint{margin-bottom:14px;max-width:75ch}
 
 .class-powers > summary,
@@ -288,7 +294,7 @@ onBeforeUnmount(() => {
   margin: 0 0 28px;
   padding: 20px 0;
   border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+
 }
 .subclass-heading {
   display: flex;
