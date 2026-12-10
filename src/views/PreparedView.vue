@@ -189,7 +189,7 @@ onBeforeUnmount(() => epoch++);
       <div v-if="castingState.concentration" class="casting-status-row"><div><strong>Concentração: {{castingState.concentration.name}}</strong><p>{{castingState.concentration.duration}}</p><p v-if="activeCharacter.concentrationAdvantage" class="hint">Conjurador Bélico: Vantagem nas salvaguardas para manter Concentração.</p></div><button class="button" :disabled="actionBusy||slotState.busy" @click="endConcentration">{{undoBusy?'Salvando…':'Encerrar concentração'}}</button></div>
       <div v-if="castingState.lastUse" class="casting-status-row"><span>Último uso: <strong>{{castingState.lastUse.name}}</strong> · {{castingState.lastUse.spellRecall?.retained?'Espaço preservado (Dádiva)':castingState.lastUse.freeUse?'Uso gratuito de talento':castingState.lastUse.level?`${castingState.lastUse.level}º círculo`:'Truque'}}</span><button class="button" :disabled="actionBusy||slotState.busy" @click="undoUse">{{undoBusy?'Salvando…':'Desfazer uso'}}</button></div>
     </section>
-    <CharacterFeats v-if="activeCharacter.hasFeats" :key="activeCharacter.id" :character="activeCharacter" @ready="featsReady=true"/>
+    <CharacterFeats v-if="activeCharacter.hasFeats" :key="activeCharacter.id" :character="activeCharacter" @ready="featsReady=true" @spell="selectedId=$event"/>
     <p v-else class="feat-entry"><RouterLink class="text-button" to="/talentos">Adicionar talentos ao personagem</RouterLink></p>
     <SubclassLibrary :key="activeCharacter.id" :character="activeCharacter" @ready="featuresReady=true" @spell="selectedId=$event"/>
     <SpeciesFeatures :key="activeCharacter.id" :character="activeCharacter" @ready="speciesReady=true" @spell="selectedId=$event"/>
